@@ -26,8 +26,8 @@ const t = getFaviconText(lang);
 	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
 
 	<Card width="full" padding="lg" rounded="xl" shadow="md">
-		<Flex direction="column" gap="lg">
-			<Flex direction="column" gap="xs">
+		<Flex direction="column" gap="lg" align="stretch" justify="start">
+			<Flex direction="column" gap="xs" align="stretch" justify="start">
 				<label class="cosy-tool__label" for="cosy-tool-favicon-file">{t.uploadImage}</label>
 				<Flex gap="sm" wrap align="center">
 					<Input
@@ -50,7 +50,7 @@ const t = getFaviconText(lang);
 			</Flex>
 
 			<Grid cols={{ base: 1, lg: 2 }} gap="lg">
-				<Flex direction="column" gap="sm">
+				<Flex direction="column" gap="sm" align="stretch" justify="start">
 					<span class="cosy-tool__label">{t.preview}</span>
 					<div class="cosy-tool__preview">
 						<img class="cosy-tool__preview-image" data-role="preview" alt={t.previewAlt} hidden />
@@ -58,7 +58,7 @@ const t = getFaviconText(lang);
 					</div>
 				</Flex>
 
-				<Flex direction="column" gap="sm">
+				<Flex direction="column" gap="sm" align="stretch" justify="start">
 					<span class="cosy-tool__label">{t.generateIco}</span>
 					<p class="cosy-tool__hint">{t.generateIcoDesc1}</p>
 					<p class="cosy-tool__hint">{t.generateIcoDesc2}</p>

@@ -27,9 +27,9 @@ const t = getJsonValidatorText(lang);
 	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
 
 	<Card width="full" padding="lg" rounded="xl" shadow="md">
-		<Flex direction="column" gap="md">
+		<Flex direction="column" gap="md" align="stretch" justify="start">
 			<Grid cols={{ base: 1, lg: 2 }} gap="md">
-				<Flex direction="column" gap="xs">
+				<Flex direction="column" gap="xs" align="stretch" justify="start">
 					<div class="cosy-tool__result-head">
 						<label class="cosy-tool__label" for="cosy-tool-json-input">{t.jsonInput}</label>
 						<Button variant="ghost" size="xs" data-action="clear" aria-label={t.clear} hidden>
@@ -48,7 +48,7 @@ const t = getJsonValidatorText(lang);
 					/>
 				</Flex>
 
-				<Flex direction="column" gap="xs">
+				<Flex direction="column" gap="xs" align="stretch" justify="start">
 					<div class="cosy-tool__result-head">
 						<label class="cosy-tool__label" for="cosy-tool-json-output">{t.formattedOutput}</label>
 						<Flex gap="xs" data-role="actions" hidden>

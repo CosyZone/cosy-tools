@@ -52,9 +52,9 @@ try {
 	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
 
 	<Card width="full" padding="lg" rounded="xl" shadow="md">
-		<Flex direction="column" gap="lg">
+		<Flex direction="column" gap="lg" align="stretch" justify="start">
 			<Grid cols={{ base: 1, lg: 3 }} gap="lg">
-				<Flex direction="column" gap="sm">
+				<Flex direction="column" gap="sm" align="stretch" justify="start">
 					<label class="cosy-tool__label" for="cosy-cron-expression">{t.cronExpression}</label>
 					<Input
 						id="cosy-cron-expression"
@@ -67,7 +67,7 @@ try {
 					<p class="cosy-tool__hint">{t.formatHelp}</p>
 				</Flex>
 
-				<Flex direction="column" gap="sm">
+				<Flex direction="column" gap="sm" align="stretch" justify="start">
 					<label class="cosy-tool__label" for="cosy-cron-count">{t.count}</label>
 					<Input
 						id="cosy-cron-count"
@@ -80,7 +80,7 @@ try {
 					/>
 				</Flex>
 
-				<Flex direction="column" gap="sm">
+				<Flex direction="column" gap="sm" align="stretch" justify="start">
 					<label class="cosy-tool__label" for="cosy-cron-tz">{t.timeZone}</label>
 					<Select id="cosy-cron-tz" data-role="tz" size="sm" aria-label={t.timeZone}>
 						{FALLBACK_TIMEZONES.map((zone) => <option value={zone}>{zone}</option>)}

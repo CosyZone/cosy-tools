@@ -27,7 +27,7 @@ const t = getBase64Text(lang);
 	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
 
 	<Card width="full" padding="lg" rounded="xl" shadow="md">
-		<Flex direction="column" gap="md">
+		<Flex direction="column" gap="md" align="stretch" justify="start">
 			<Flex gap="sm" wrap justify="start">
 				<Button size="sm" data-action="run" aria-label={t.encode}>
 					<span data-role="run-label">{t.encode}</span>
@@ -47,7 +47,7 @@ const t = getBase64Text(lang);
 			</Flex>
 
 			<Grid cols={{ base: 1, lg: 2 }} gap="md">
-				<Flex direction="column" gap="xs">
+				<Flex direction="column" gap="xs" align="stretch" justify="start">
 					<label
 						class="cosy-tool__label"
 						for="cosy-tool-base64-input"
@@ -62,7 +62,7 @@ const t = getBase64Text(lang);
 					/>
 				</Flex>
 
-				<Flex direction="column" gap="xs">
+				<Flex direction="column" gap="xs" align="stretch" justify="start">
 					<div class="cosy-tool__result-head">
 						<label class="cosy-tool__label" for="cosy-tool-base64-output">{t.output}</label>
 						<Button variant="ghost" size="xs" data-action="copy" aria-label={t.copy} hidden>

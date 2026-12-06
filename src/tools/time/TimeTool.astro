@@ -42,7 +42,7 @@ const fallbackTimezones = [
 <div class="cosy-tool cosy-scope" data-tool="time">
 	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
 
-	<Flex direction="column" gap="lg">
+	<Flex direction="column" gap="lg" align="stretch" justify="start">
 		<Flex gap="sm" wrap align="center" justify="start">
 			<span class="cosy-tool__label">{t.timeZone}</span>
 			<Select data-role="tz" size="sm" class="cosy-tool__grow" aria-label={t.timeZone}>
@@ -55,7 +55,7 @@ const fallbackTimezones = [
 
 		<Grid cols={{ base: 1, lg: 2 }} gap="lg">
 			<Card width="full" padding="lg" rounded="xl" shadow="md">
-				<Flex direction="column" gap="md">
+				<Flex direction="column" gap="md" align="stretch" justify="start">
 					<div class="cosy-tool__result-head">
 						<div>
 							<span class="cosy-tool__label">{t.timestampToTime}</span>
@@ -86,7 +86,7 @@ const fallbackTimezones = [
 
 					<Button block data-action="convert-ts" aria-label={t.convert}>{t.convert}</Button>
 
-					<Flex direction="column" gap="sm">
+					<Flex direction="column" gap="sm" align="stretch" justify="start">
 						<div class="cosy-tool__kv">
 							<span class="cosy-tool__label">{t.selectedTz}</span>
 							<span class="cosy-tool__kv-value">
@@ -125,7 +125,7 @@ const fallbackTimezones = [
 			</Card>
 
 			<Card width="full" padding="lg" rounded="xl" shadow="md">
-				<Flex direction="column" gap="md">
+				<Flex direction="column" gap="md" align="stretch" justify="start">
 					<div class="cosy-tool__result-head">
 						<div>
 							<span class="cosy-tool__label">{t.timeToTimestamp}</span>
@@ -150,7 +150,7 @@ const fallbackTimezones = [
 
 					<Button block data-action="convert-dt" aria-label={t.convert}>{t.convert}</Button>
 
-					<Flex direction="column" gap="sm">
+					<Flex direction="column" gap="sm" align="stretch" justify="start">
 						<div class="cosy-tool__kv">
 							<span class="cosy-tool__label">{t.seconds}</span>
 							<span class="cosy-tool__kv-value">

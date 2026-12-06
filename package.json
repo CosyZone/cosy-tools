@@ -1,6 +1,6 @@
 {
 	"name": "@coffic/cosy-tools",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Lumi 风格的共享工具插件：10 个通用网页工具（简繁转换 / JSON 校验 / MD5 / Base64 / 密码 / Favicon / 时间戳 / 单位换算 / 条码二维码 / Cron）+ 3 个扩展工具（PDF 拆分 / PDF 小册子 / 节拍器）及其工具 UI 底座，供 cofficlab、kuaiyizhi 等站点直接装配",
 	"type": "module",
 	"license": "MIT",

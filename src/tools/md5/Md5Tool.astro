@@ -27,7 +27,7 @@ const t = getMd5Text(lang);
 	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
 
 	<Card width="full" padding="lg" rounded="xl" shadow="md">
-		<Flex direction="column" gap="md">
+		<Flex direction="column" gap="md" align="stretch" justify="start">
 			<Field label={t.inputText} for="cosy-tool-md5-input">
 				<Textarea
 					id="cosy-tool-md5-input"
