@@ -1,0 +1,28 @@
+---
+interface Props {
+	[key: string]: any;
+  checked?: boolean;
+  size?: "sm" | "md" | "lg";
+  tone?: "primary" | "secondary" | "accent";
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  checked = false,
+  size = "md",
+  tone = "primary",
+  disabled = false,
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const classes = [
+  "toggle",
+  `toggle-${tone}`,
+  size === "sm" && "toggle-sm",
+  size === "lg" && "toggle-lg",
+  cls,
+].filter(Boolean).join(" ");
+---
+<input type="checkbox" class={classes} checked={checked} disabled={disabled} {...rest} />

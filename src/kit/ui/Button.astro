@@ -1,0 +1,82 @@
+---
+type Variant = "primary" | "secondary" | "accent" | "outline" | "ghost" | "link" | "neutral";
+type Tone = "primary" | "secondary" | "accent" | "neutral" | "info" | "success" | "warning" | "error";
+type Size = "xs" | "sm" | "md" | "lg";
+
+interface Props {
+	[key: string]: any;
+  variant?: Variant;
+  tone?: Tone;
+  size?: Size;
+  type?: "button" | "submit" | "reset";
+  as?: "button" | "label";
+  href?: string;
+  disabled?: boolean;
+  loading?: boolean;
+  circle?: boolean;
+  mobileCircle?: boolean;
+  block?: boolean;
+  active?: boolean;
+  selected?: boolean;
+  iconGap?: "none" | "sm" | "md";
+  align?: "center" | "start";
+  grouped?: boolean;
+  class?: string;
+}
+
+const {
+  variant = "primary",
+  tone,
+  size = "md",
+  type = "button",
+  as = "button",
+  href,
+  disabled = false,
+  loading = false,
+  circle = false,
+  mobileCircle = false,
+  block = false,
+  active = false,
+  selected = false,
+  iconGap = "none",
+  align = "center",
+  grouped = false,
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const classes = [
+  "kui-button",
+  "btn",
+  variant === "outline" ? "btn-outline" : `btn-${variant}`,
+  variant === "outline" && tone && `btn-${tone}`,
+  variant === "ghost" && tone && `text-${tone}`,
+  size !== "md" && `btn-${size}`,
+  circle && "btn-circle",
+  mobileCircle && "max-sm:btn-circle",
+  block && "btn-block",
+  active && "btn-active",
+  selected && "ring-2 ring-primary ring-offset-2",
+  iconGap === "sm" && "gap-1",
+  iconGap === "md" && "gap-2",
+  align === "start" && "justify-start",
+  grouped && "join-item",
+  loading && "loading",
+  href && disabled && "btn-disabled",
+  cls,
+].filter(Boolean).join(" ");
+---
+
+{href ? (
+  <a href={href} aria-disabled={href && disabled ? "true" : undefined} class={classes} {...rest}>
+    <slot />
+  </a>
+) : as === "button" ? (
+  <button type={type} disabled={disabled} class={classes} {...rest}>
+    <slot />
+  </button>
+) : (
+  <label class={classes} {...rest}>
+    <slot />
+  </label>
+)}

@@ -1,0 +1,17 @@
+---
+interface Props {
+	[key: string]: any;
+  size?: "xs" | "sm" | "md" | "lg";
+}
+
+const { size = "xs" } = Astro.props as Props;
+const classes = [
+  "loading",
+  "loading-spinner",
+  size === "xs" && "loading-xs",
+  size === "sm" && "loading-sm",
+  size === "md" && "loading-md",
+  size === "lg" && "loading-lg",
+].filter(Boolean).join(" ");
+---
+<span aria-hidden="true" class={classes} />

@@ -1,0 +1,47 @@
+---
+type Height = "compact" | "medium" | "large" | "editor";
+type Tone = "default" | "muted";
+
+interface Props {
+	[key: string]: any;
+  value?: string;
+  height?: Height;
+  tone?: Tone;
+  block?: boolean;
+  invalid?: boolean;
+  monospaced?: boolean;
+  textSize?: "normal" | "large";
+  relaxed?: boolean;
+  class?: string;
+}
+
+const {
+  value = "",
+  height = "medium",
+  tone = "default",
+  block = true,
+  invalid = false,
+  monospaced = false,
+  textSize = "normal",
+  relaxed = false,
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const classes = [
+  "textarea",
+  "textarea-bordered",
+  height === "compact" && "min-h-32",
+  height === "medium" && "min-h-40",
+  height === "large" && "min-h-64",
+  height === "editor" && "min-h-[500px]",
+  tone === "muted" && "bg-base-200",
+  block && "w-full",
+  invalid && "textarea-error",
+  monospaced && "font-mono",
+  textSize === "large" && "text-lg",
+  relaxed && "leading-relaxed",
+  cls,
+].filter(Boolean).join(" ");
+---
+<textarea class={classes} {...rest}>{value}</textarea>

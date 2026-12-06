@@ -1,10 +1,10 @@
 # @coffic/cosy-tools
 
-Lumi 风格的共享工具插件：**10 个网页小工具只有一套实现**，宿主站点（cofficlab / kuaiyizhi / 未来的站点）只负责装配。
+Lumi 风格的共享工具插件：**网页小工具只有一套实现**，宿主站点（cofficlab / kuaiyizhi / 未来的站点）只负责装配。
 
 - 目录文案、排序、纯逻辑 → [`@coffic/cosy-toolkit`](https://github.com/CosyZone/CosyToolkit)
 - 界面原语与主题 → [`@coffic/cosy-ui`（2.x）](https://github.com/CosyZone/cosy-ui/tree/2.x/packages/cosy-ui)
-- 本包只提供 **Astro 组件 + 三语文案 + 少量补充样式**
+- 本包提供 **Astro 组件 + 三语文案 + 少量补充样式**，以及扩展工具使用的工具 UI 底座（[`src/kit`](./src/kit/README.md)）
 
 ## 安装
 
@@ -34,6 +34,20 @@ const Tool = definition.component as unknown as (props: { lang?: string }) => un
 
 `toolList` 是按 `order` 升序排好的 `ToolDefinition[]`，可直接用来生成导航或页脚。
 
+三个列表按需选用：
+
+| 导出 | 内容 |
+| --- | --- |
+| `toolList` / `toolDefinitions` | 10 个通用工具（基于 cosy-ui） |
+| `extendedToolList` / `extendedToolDefinitions` | 3 个扩展工具：PDF 拆分 / PDF 小册子 / 节拍器（基于 `src/kit`） |
+| `allToolList` | 以上全部，按 `order` 升序 |
+
+扩展工具依赖宿主的 Tailwind + daisyUI，并需要让 Tailwind 扫描本包源码：
+
+```css
+@source "../../node_modules/@coffic/cosy-tools/src/**/*.{astro,ts}";
+```
+
 宿主需要在自己的 `astro.config.mjs` 里把这两个包从 SSR 外部化里排除（它们以源码形式被消费）：
 
 ```js
@@ -56,6 +70,9 @@ export default defineConfig({
 | `unit` | `UnitTool` | 长度 / 质量 / 温度单位换算 |
 | `code` | `CodeTool` | 生成 QR / Code128 PNG，并用 `BarcodeDetector` 解析图片 |
 | `cron` | `CronTool` | 解析 5 字段 Cron，展示接下来 N 次触发时间 |
+| `pdf-split` | `PdfSplitTool` | 按页码断点把 PDF 拆成多个文件并打包 ZIP（pdf-lib + jszip，纯浏览器本地） |
+| `pdf-booklet` | `PdfBookletTool` | 把 PDF 按小册子折页顺序拼版为可打印横向 PDF（pdf-lib） |
+| `metronome` | `MetronomeTool` | 在线节拍器：BPM / 拍号 / 细分 / 打拍定速 |
 
 ## 约定
 
@@ -78,6 +95,9 @@ src/tools/<id>/
 6. 纯逻辑（base64 / json / md5 / password / timestamp / unit / cron / barcode）一律从 toolkit 导入，不重复实现。
 7. 标记里不使用 Tailwind 或 `cosy:` 工具类；补充样式只写在 `src/styles.css` 里，全部挂在 `.cosy-tool` 之下（BEM）。
 
+扩展工具（`pdf-split` / `pdf-booklet` / `metronome`）是从 cofficlab 整体迁入的既有实现，
+界面基于 `src/kit`（Tailwind + daisyUI），文案函数与目录元数据内联在各自目录里，不适用上述第 2、3、7 条。
+
 ## 样式
 
 `src/styles.css` 通过 `@coffic/cosy-tools/style.css` 导出，也会被每个组件自动引入。
@@ -90,20 +110,21 @@ src/tools/<id>/
 ## 脚本
 
 ```bash
-pnpm test          # node --test：目录契约 + 三语文案完整性
+pnpm test          # node --test：目录契约 + 三语文案完整性 + 工具纯逻辑
 pnpm check         # tsc --noEmit
-pnpm build:fixture # 在 fixture/ 里 astro build，渲染全部 10 个工具
+pnpm build:fixture # 在 fixture/ 里 astro build，渲染全部 13 个工具
 ```
 
 ## 目录
 
 ```
 src/
-├── index.ts        # toolDefinitions / toolList / ToolId
+├── index.ts        # toolDefinitions / toolList / extendedToolList / allToolList
 ├── i18n.ts         # pick() / toClientJson()
 ├── styles.css      # .cosy-tool 下的补充样式
 ├── env.d.ts
-└── tools/<id>/     # 10 个工具
+├── kit/            # 工具 UI 底座（UI 组件 / 图标 / hooks / 共用文案），扩展工具使用
+└── tools/<id>/     # 13 个工具
 fixture/            # 私有 Astro 应用，用于验证整包可构建
 test/               # node 测试 + .astro 解析钩子
 ```

@@ -1,9 +1,9 @@
 ---
-import { toolList } from "@coffic/cosy-tools";
+import { allToolList } from "@coffic/cosy-tools";
 import { resolveToolText } from "@coffic/cosy-toolkit/catalog";
 
 const lang = "zh-cn";
-const components = toolList.map((definition) => ({
+const components = allToolList.map((definition) => ({
 	definition,
 	Component: definition.component as unknown as (props: {
 		lang?: string;

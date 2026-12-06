@@ -1,0 +1,19 @@
+---
+interface Props {
+	[key: string]: any;
+  tone?: "muted" | "default" | "error";
+  class?: string;
+}
+
+const { tone = "muted", class: cls, ...rest } = Astro.props as Props;
+const classes = [
+  "label-text-alt",
+  "whitespace-normal",
+  tone === "muted" && "text-base-content/60",
+  tone === "error" && "text-error",
+  cls,
+].filter(Boolean).join(" ");
+---
+<span class={classes} {...rest}>
+  <slot />
+</span>

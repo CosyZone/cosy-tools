@@ -1,0 +1,19 @@
+---
+interface Props {
+	[key: string]: any;
+  wideOnMedium?: boolean;
+  marginTop?: "none" | "spacious";
+  class?: string;
+}
+
+const { wideOnMedium = false, marginTop = "none", class: cls, ...rest } = Astro.props as Props;
+const classes = [
+  "form-control flex flex-col",
+  wideOnMedium && "md:col-span-2",
+  marginTop === "spacious" && "mt-8",
+  cls,
+].filter(Boolean).join(" ");
+---
+<div class={classes} {...rest}>
+  <slot />
+</div>

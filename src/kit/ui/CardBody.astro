@@ -1,0 +1,38 @@
+---
+interface Props {
+	[key: string]: any;
+  spacing?: "none" | "comfortable" | "spacious";
+  padding?: "tight" | "compact" | "default" | "large";
+  align?: "left" | "center";
+  position?: "static" | "relative";
+  overlap?: "none" | "compact" | "large";
+  class?: string;
+}
+
+const {
+  spacing = "none",
+  padding = "default",
+  align = "left",
+  position = "static",
+  overlap = "none",
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const classes = [
+  "card-body",
+  spacing === "comfortable" && "space-y-4",
+  spacing === "spacious" && "space-y-6",
+  padding === "tight" && "p-2",
+  padding === "compact" && "p-4",
+  padding === "large" && "p-8",
+  align === "center" && "text-center",
+  position === "relative" && "relative",
+  overlap === "compact" && "-mt-8",
+  overlap === "large" && "-mt-16",
+  cls,
+].filter(Boolean).join(" ");
+---
+<div class={classes} {...rest}>
+  <slot />
+</div>

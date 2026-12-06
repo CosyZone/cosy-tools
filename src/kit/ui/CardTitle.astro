@@ -1,0 +1,15 @@
+---
+interface Props {
+	[key: string]: any;
+  size?: "md" | "lg";
+  level?: "h2" | "h3" | "h4";
+  class?: string;
+}
+
+const { size = "md", level = "h3", class: cls, ...rest } = Astro.props as Props;
+const Tag = level as "h2" | "h3" | "h4";
+const classes = ["card-title", size === "lg" && "text-lg", cls].filter(Boolean).join(" ");
+---
+<Tag class={classes} {...rest}>
+  <slot />
+</Tag>

@@ -1,0 +1,34 @@
+---
+type Size = "xs" | "sm" | "md" | "lg";
+
+interface Props {
+	[key: string]: any;
+  value?: string | number;
+  size?: Size;
+  width?: "auto" | "wide" | "full";
+  invalid?: boolean;
+  class?: string;
+}
+
+const {
+  value = "",
+  size = "md",
+  width = "auto",
+  invalid = false,
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const classes = [
+  "select",
+  "select-bordered",
+  size !== "md" && `select-${size}`,
+  width === "wide" && "w-56",
+  width === "full" && "w-full",
+  invalid && "select-error",
+  cls,
+].filter(Boolean).join(" ");
+---
+<select class={classes} value={value} {...rest}>
+  <slot />
+</select>

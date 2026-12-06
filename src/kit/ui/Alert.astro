@@ -1,0 +1,21 @@
+---
+interface Props {
+	[key: string]: any;
+  tone?: "primary" | "info" | "success" | "warning" | "error";
+  preformatted?: boolean;
+  interactive?: boolean;
+  class?: string;
+}
+
+const { tone = "info", preformatted = false, interactive = false, class: cls, ...rest } = Astro.props as Props;
+const classes = [
+  "alert",
+  `alert-${tone}`,
+  preformatted && "whitespace-pre-wrap break-all",
+  interactive && "cursor-pointer",
+  cls,
+].filter(Boolean).join(" ");
+---
+<div role="alert" class={classes} {...rest}>
+  <slot />
+</div>

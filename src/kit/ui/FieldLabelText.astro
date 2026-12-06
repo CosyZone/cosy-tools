@@ -1,0 +1,20 @@
+---
+interface Props {
+	[key: string]: any;
+  weight?: "normal" | "medium" | "semibold";
+  size?: "normal" | "small";
+  class?: string;
+}
+
+const { weight = "normal", size = "normal", class: cls, ...rest } = Astro.props as Props;
+const classes = [
+  "label-text",
+  weight === "medium" && "font-medium",
+  weight === "semibold" && "font-semibold",
+  size === "small" && "text-sm",
+  cls,
+].filter(Boolean).join(" ");
+---
+<span class={classes} {...rest}>
+  <slot />
+</span>

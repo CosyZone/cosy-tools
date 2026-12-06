@@ -1,0 +1,23 @@
+---
+interface Props {
+	[key: string]: any;
+  striped?: boolean;
+  size?: "sm" | "md";
+  minWidth?: "auto" | "max";
+  class?: string;
+}
+
+const { striped = false, size = "md", minWidth = "auto", class: cls, ...rest } = Astro.props as Props;
+const classes = [
+  "table",
+  striped && "table-zebra",
+  size === "sm" && "table-sm",
+  minWidth === "max" && "min-w-max",
+  cls,
+].filter(Boolean).join(" ");
+---
+<div class="overflow-x-auto">
+  <table class={classes} {...rest}>
+    <slot />
+  </table>
+</div>

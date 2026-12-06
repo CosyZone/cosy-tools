@@ -1,0 +1,45 @@
+---
+interface Props {
+	[key: string]: any;
+  tone?: "neutral" | "primary" | "secondary" | "accent" | "info" | "success" | "warning" | "error";
+  variant?: "solid" | "soft" | "outline" | "ghost";
+  size?: "xs" | "sm" | "md" | "lg";
+  strong?: boolean;
+  uppercase?: boolean;
+  animated?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const {
+  tone = "neutral",
+  variant = "solid",
+  size = "md",
+  strong = false,
+  uppercase = false,
+  animated = false,
+  href,
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const classes = [
+  "kui-badge",
+  `kui-badge--${tone}`,
+  `kui-badge--${variant}`,
+  `kui-badge--${size}`,
+  strong && "kui-badge--strong",
+  uppercase && "kui-badge--uppercase",
+  animated && "kui-badge--animated",
+  cls,
+].filter(Boolean).join(" ");
+---
+{href ? (
+  <a href={href} class={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <span class={classes} {...rest}>
+    <slot />
+  </span>
+)}

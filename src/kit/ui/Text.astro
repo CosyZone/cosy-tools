@@ -1,0 +1,84 @@
+---
+type As = "span" | "p" | "div" | "h1" | "h2" | "h3" | "h4";
+type Tone = "default" | "muted" | "subtle" | "primary" | "info" | "success" | "warning" | "error";
+type Size = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl";
+
+interface Props {
+	[key: string]: any;
+  as?: As;
+  tone?: Tone;
+  weight?: "normal" | "medium" | "semibold" | "bold";
+  size?: Size;
+  align?: "left" | "center" | "right";
+  leading?: "normal" | "relaxed";
+  lines?: 1 | 2 | 3;
+  visibility?: "always" | "from-sm" | "from-md";
+  wrapText?: "normal" | "words" | "all";
+  monospaced?: boolean;
+  marginTop?: "none" | "compact" | "normal" | "comfortable";
+  minWidth?: "none" | "label";
+  noShrink?: boolean;
+  class?: string;
+}
+
+const {
+  as = "span",
+  tone = "default",
+  weight = "normal",
+  size = "md",
+  align = "left",
+  leading = "normal",
+  visibility = "always",
+  wrapText = "normal",
+  monospaced = false,
+  marginTop = "none",
+  minWidth = "none",
+  noShrink = false,
+  lines,
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const Tag = as as As;
+const classes = [
+  tone === "muted" && "text-base-content/60",
+  tone === "subtle" && "text-base-content/80",
+  tone === "primary" && "text-primary",
+  tone === "info" && "text-info",
+  tone === "success" && "text-success",
+  tone === "warning" && "text-warning",
+  tone === "error" && "text-error",
+  weight === "medium" && "font-medium",
+  weight === "semibold" && "font-semibold",
+  weight === "bold" && "font-bold",
+  size === "xs" && "text-xs",
+  size === "sm" && "text-sm",
+  size === "lg" && "text-lg",
+  size === "xl" && "text-xl",
+  size === "2xl" && "text-2xl",
+  size === "3xl" && "text-3xl",
+  size === "4xl" && "text-4xl",
+  size === "5xl" && "text-5xl",
+  size === "6xl" && "text-6xl",
+  align === "center" && "text-center",
+  align === "right" && "text-right",
+  leading === "relaxed" && "leading-relaxed",
+  lines === 1 && "line-clamp-1",
+  lines === 2 && "line-clamp-2",
+  lines === 3 && "line-clamp-3",
+  visibility === "from-sm" && "hidden sm:inline",
+  visibility === "from-md" && "hidden md:inline",
+  wrapText === "words" && "break-words",
+  wrapText === "all" && "break-all",
+  monospaced && "font-mono",
+  marginTop === "compact" && "mt-2",
+  marginTop === "normal" && "mt-4",
+  marginTop === "comfortable" && "mt-6",
+  minWidth === "label" && "min-w-24",
+  noShrink && "shrink-0",
+  cls,
+].filter(Boolean).join(" ");
+---
+<Tag class={classes} {...rest}>
+  <slot />
+</Tag>

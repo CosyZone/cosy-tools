@@ -1,0 +1,18 @@
+---
+interface Props {
+  verticalOnMobile?: boolean;
+  class?: string;
+}
+
+const { verticalOnMobile = false, class: cls } = Astro.props as Props;
+const classes = [
+  "join",
+  verticalOnMobile && "join-vertical w-full sm:join-horizontal sm:w-auto",
+  cls,
+]
+  .filter(Boolean)
+  .join(" ");
+---
+<div class={classes}>
+  <slot />
+</div>

@@ -1,0 +1,373 @@
+---
+import VueBadge from "../../kit/ui/Badge.astro";
+import VueButton from "../../kit/ui/Button.astro";
+import VueCard from "../../kit/ui/Card.astro";
+import VueCardBody from "../../kit/ui/CardBody.astro";
+import VueFlex from "../../kit/ui/Flex.astro";
+import VueGrid from "../../kit/ui/Grid.astro";
+import VueSelect from "../../kit/ui/Select.astro";
+import VueText from "../../kit/ui/Text.astro";
+import { useCurrentLang } from "../../kit/hooks/useCurrentLang.ts";
+import { getMetronomeTranslations } from "./i18n.ts";
+
+const { lang: propLang = "zh-cn" } = Astro.props as { lang?: string };
+const { lang } = useCurrentLang(propLang);
+const t = getMetronomeTranslations(lang);
+
+const beatOptions = Array.from({ length: 12 }, (_, i) => i + 1);
+const subdivisionOptions = [1, 2, 4];
+---
+<div data-tool="metronome">
+  <script
+    type="application/json"
+    data-role="i18n"
+    set:html={JSON.stringify(t.metronome).replace(/</g, "\u003c")}
+  ></script>
+
+  <VueCard>
+    <VueCardBody spacing="spacious">
+      <VueFlex direction="column" gap="lg">
+        <!-- 拍点指示 -->
+        <VueFlex
+          direction="column"
+          gap="md"
+          responsiveDirection="row-at-md"
+          responsiveAlign="center-at-md"
+          responsiveJustify="between-at-md"
+        >
+          <VueFlex align="center" gap="comfortable" data-role="beats" wrap>
+            <!-- 拍点由脚本按拍数生成 -->
+          </VueFlex>
+          <VueBadge variant="outline">
+            <span data-role="current-beat">—</span>
+          </VueBadge>
+        </VueFlex>
+
+        <!-- 速度 -->
+        <VueFlex direction="column" gap="sm">
+          <VueFlex align="center" justify="between">
+            <VueText weight="semibold" size="sm">{t.metronome.tempo}</VueText>
+            <VueText weight="bold" size="lg" monospaced data-role="bpm-display">90</VueText>
+          </VueFlex>
+          <input
+            type="range"
+            min="30"
+            max="300"
+            step="1"
+            value="90"
+            class="range range-primary range-sm w-full"
+            data-role="bpm-slider"
+            aria-label={t.metronome.tempo}
+          />
+        </VueFlex>
+
+        <!-- 拍号与细分 -->
+        <VueGrid columns={1} mdColumns={2} gap="md">
+          <VueFlex direction="column" gap="xs">
+            <VueText weight="semibold" size="sm">{t.metronome.beatsPerMeasure}</VueText>
+            <VueSelect
+              data-role="beats-select"
+              size="sm"
+              width="wide"
+              aria-label={t.metronome.beatsPerMeasure}>
+              {beatOptions.map((n) => (
+                <option value={n} selected={n === 4}>
+                  {n}
+                </option>
+              ))}
+            </VueSelect>
+          </VueFlex>
+          <VueFlex direction="column" gap="xs">
+            <VueText weight="semibold" size="sm">{t.metronome.subdivision}</VueText>
+            <VueSelect
+              data-role="subdivision-select"
+              size="sm"
+              width="wide"
+              aria-label={t.metronome.subdivision}>
+              {subdivisionOptions.map((n) => (
+                <option
+                  value={n}
+                  selected={n === 1}
+                >
+                  {n === 1
+                    ? t.metronome.quarter
+                    : n === 2
+                      ? t.metronome.eighth
+                      : t.metronome.sixteenth}
+                </option>
+              ))}
+            </VueSelect>
+          </VueFlex>
+        </VueGrid>
+
+        <!-- 音量 -->
+        <VueFlex direction="column" gap="xs">
+          <VueText weight="semibold" size="sm">{t.metronome.volume}</VueText>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="80"
+            class="range range-primary range-sm w-full"
+            data-role="volume-slider"
+            aria-label={t.metronome.volume}
+          />
+        </VueFlex>
+
+        <!-- 控制按钮 -->
+        <VueGrid columns={2} gap="md">
+          <VueButton block data-action="toggle" size="md">
+            <span data-role="toggle-label">{t.metronome.start}</span>
+          </VueButton>
+          <VueButton variant="neutral" block data-action="tap" size="md">
+            {t.metronome.tapTempo}
+          </VueButton>
+        </VueGrid>
+
+        <VueFlex direction="column" gap="xs">
+          <VueText size="xs" tone="muted">{t.metronome.accentNote}</VueText>
+          <VueText size="xs" tone="muted">{t.metronome.tapHint} · {t.metronome.spaceHint}</VueText>
+        </VueFlex>
+      </VueFlex>
+    </VueCardBody>
+  </VueCard>
+</div>
+
+<style>
+  .beat-dot {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background: var(--color-base-300);
+    transition: background-color 0.08s ease, transform 0.08s ease;
+    flex-shrink: 0;
+  }
+  .beat-dot.is-accent {
+    background: color-mix(in srgb, var(--color-base-content) 15%, transparent);
+  }
+  .beat-dot.is-on {
+    background: var(--color-primary);
+    transform: scale(1.15);
+    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+  .beat-dot.is-accent.is-on {
+    background: var(--color-warning);
+    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-warning) 60%, transparent);
+  }
+</style>
+
+<script>
+  import { clampBpm, computeTapTempo } from "./utils/metronome.ts";
+
+  let currentCleanup: (() => void) | null = null;
+
+  function initTool() {
+    const root = document.querySelector('[data-tool="metronome"]');
+    if (!root || (root as HTMLElement).dataset.bound === "1") return;
+    (root as HTMLElement).dataset.bound = "1";
+    const i18n = JSON.parse(
+      root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+    );
+    const beatsBox = root.querySelector('[data-role="beats"]') as HTMLElement;
+    const currentBeatEl = root.querySelector(
+      '[data-role="current-beat"]',
+    ) as HTMLElement;
+    const bpmDisplayEl = root.querySelector(
+      '[data-role="bpm-display"]',
+    ) as HTMLElement;
+    const bpmSliderEl = root.querySelector(
+      '[data-role="bpm-slider"]',
+    ) as HTMLInputElement;
+    const beatsSelectEl = root.querySelector(
+      '[data-role="beats-select"]',
+    ) as HTMLSelectElement;
+    const subdivisionSelectEl = root.querySelector(
+      '[data-role="subdivision-select"]',
+    ) as HTMLSelectElement;
+    const volumeSliderEl = root.querySelector(
+      '[data-role="volume-slider"]',
+    ) as HTMLInputElement;
+    const toggleBtnEl = root.querySelector(
+      '[data-action="toggle"]',
+    ) as HTMLElement;
+    const toggleLabelEl = root.querySelector(
+      '[data-role="toggle-label"]',
+    ) as HTMLElement;
+    const tapBtnEl = root.querySelector('[data-action="tap"]') as HTMLElement;
+
+    let ctx: AudioContext | null = null;
+    let isPlaying = false;
+    let timerId: ReturnType<typeof setInterval> | null = null;
+    let nextNoteTime = 0;
+    let currentStep = 0;
+    const tapTimes: number[] = [];
+
+    const renderBeats = () => {
+      const beats = Number(beatsSelectEl.value);
+      beatsBox.innerHTML = "";
+      for (let i = 0; i < beats; i++) {
+        const dot = document.createElement("span");
+        dot.className = "beat-dot" + (i === 0 ? " is-accent" : "");
+        dot.dataset.beat = String(i);
+        beatsBox.appendChild(dot);
+      }
+      updateBeatIndicator();
+    };
+
+    const updateBeatIndicator = () => {
+      const beats = Number(beatsSelectEl.value);
+      const beatInMeasure = Math.floor(currentStep / Number(subdivisionSelectEl.value)) % beats;
+      const dots = beatsBox.querySelectorAll<HTMLElement>(".beat-dot");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("is-on", idx === beatInMeasure);
+      });
+      currentBeatEl.textContent = isPlaying ? `${beatInMeasure + 1}/${beats}` : "—";
+    };
+
+    const playClick = (step: number, at: number) => {
+      if (!ctx) return;
+      const sub = Number(subdivisionSelectEl.value);
+      const vol = Number(volumeSliderEl.value) / 100;
+      const beatInMeasure = Math.floor(step / sub) % Number(beatsSelectEl.value);
+      const isSub = step % sub !== 0;
+      const isAccent = !isSub && beatInMeasure === 0;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      // at 是这一拍在音频时间轴上的目标时刻；落后于 ctx.currentTime 时
+      // 浏览器会把 start() 钳制成“立即播放”，多个拍会叠成一声。
+      const now = Math.max(at, ctx.currentTime);
+      let freq = 1000;
+      let level = 0.55;
+      let dur = 0.06;
+      if (isSub) {
+        freq = 850;
+        level = 0.25;
+        dur = 0.035;
+      } else if (isAccent) {
+        freq = 1600;
+        level = 0.9;
+        dur = 0.09;
+      }
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(level * vol, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    };
+
+    const schedule = () => {
+      const bpm = Number(bpmSliderEl.value);
+      const sub = Number(subdivisionSelectEl.value);
+      const stepDur = 60 / bpm / sub;
+      const now = ctx?.currentTime ?? 0;
+      // 主线程被阻塞（GC / 重布局 / 页面卡顿）时，节拍网格会落后于音频时钟。
+      // 此时补发的拍全部落在过去，会被钳制成同一时刻发声，听起来就少了一拍。
+      // 所以落后超过一拍时直接重新对齐网格，跳过已经错过的拍。
+      if (nextNoteTime < now - stepDur) {
+        nextNoteTime = now + 0.02;
+      }
+      while (nextNoteTime < now + 0.12) {
+        playClick(currentStep, nextNoteTime);
+        nextNoteTime += stepDur;
+        currentStep++;
+      }
+      updateBeatIndicator();
+    };
+
+    const start = () => {
+      if (!ctx) {
+        const AC =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        ctx = new AC();
+      }
+      if (ctx.state === "suspended") void ctx.resume();
+      isPlaying = true;
+      currentStep = 0;
+      nextNoteTime = ctx.currentTime + 0.06;
+      toggleLabelEl.textContent = i18n.stop ?? "Stop";
+      toggleBtnEl.classList.add("btn-error");
+      timerId = setInterval(schedule, 30);
+      updateBeatIndicator();
+    };
+
+    const stop = () => {
+      isPlaying = false;
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      toggleLabelEl.textContent = i18n.start ?? "Start";
+      toggleBtnEl.classList.remove("btn-error");
+      beatsBox
+        .querySelectorAll(".beat-dot")
+        .forEach((dot) => dot.classList.remove("is-on"));
+      currentBeatEl.textContent = "—";
+    };
+
+    const toggle = () => (isPlaying ? stop() : start());
+
+    const updateBpmDisplay = () => {
+      const bpm = clampBpm(Number(bpmSliderEl.value));
+      bpmSliderEl.value = String(bpm);
+      bpmDisplayEl.textContent = String(bpm);
+    };
+
+    const handleTap = () => {
+      tapTimes.push(performance.now());
+      if (tapTimes.length > 6) tapTimes.shift();
+      const bpm = computeTapTempo(tapTimes);
+      if (bpm !== null) {
+        bpmSliderEl.value = String(bpm);
+        updateBpmDisplay();
+      }
+    };
+
+    bpmSliderEl.addEventListener("input", updateBpmDisplay);
+    beatsSelectEl.addEventListener("change", renderBeats);
+    subdivisionSelectEl.addEventListener("change", updateBeatIndicator);
+    toggleBtnEl.addEventListener("click", toggle);
+    tapBtnEl.addEventListener("click", handleTap);
+
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.code === "Space") {
+        const tag = (event.target as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        event.preventDefault();
+        toggle();
+      }
+    };
+
+    document.addEventListener("keydown", onKeydown);
+
+    currentCleanup = () => {
+      stop();
+      document.removeEventListener("keydown", onKeydown);
+      if (ctx) {
+        void ctx.close().catch(() => {});
+        ctx = null;
+      }
+    };
+
+    renderBeats();
+    updateBpmDisplay();
+  }
+
+  // 站点使用 Astro 客户端路由（SPA 式跳转）：已执行过的内联脚本在
+  // 重复进入页面时不会再次执行，因此初始化改为 astro:page-load 事件驱动
+  // （监听器注册在常驻的 document 上），并用 dataset.bound 保证每个
+  // DOM 实例只绑定一次。
+  document.addEventListener("astro:before-preparation", () => {
+    currentCleanup?.();
+  });
+  window.addEventListener("pagehide", () => {
+    currentCleanup?.();
+  });
+
+  initTool();
+  document.addEventListener("astro:page-load", initTool);
+</script>

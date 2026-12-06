@@ -1,0 +1,92 @@
+---
+interface Props {
+	[key: string]: any;
+  bordered?: boolean;
+  tone?: "default" | "primary" | "accent" | "secondary";
+  borderTone?: "default" | "subtle" | "primary" | "secondary" | "accent" | "info" | "success" | "warning" | "error";
+  shadow?: "none" | "inner" | "soft" | "large";
+  padding?: "none" | "dense" | "compact" | "comfortable" | "default" | "large";
+  marginBlock?: "none" | "compact" | "normal" | "comfortable" | "spacious";
+  surface?: "base" | "muted" | "subtle" | "soft" | "primary-soft" | "secondary-soft" | "accent-soft" | "info-soft" | "success-soft" | "warning-soft" | "error-soft";
+  width?: "auto" | "full" | "contained";
+  rounding?: "default" | "lg" | "xl" | "2xl";
+  overflow?: "visible" | "hidden";
+  interactive?: boolean;
+  notProse?: boolean;
+  notContent?: boolean;
+  class?: string;
+}
+
+const {
+  bordered = true,
+  tone = "default",
+  borderTone = "default",
+  shadow = "inner",
+  padding = "none",
+  marginBlock = "none",
+  surface = "base",
+  width = "auto",
+  rounding = "default",
+  overflow = "visible",
+  interactive = false,
+  notProse = false,
+  notContent = false,
+  class: cls,
+  ...rest
+} = Astro.props as Props;
+
+const classes = [
+  "card",
+  surface === "base" && "bg-base-100",
+  surface === "muted" && "bg-base-200",
+  surface === "subtle" && "bg-base-300",
+  surface === "soft" && "bg-base-200/50",
+  surface === "primary-soft" && "bg-primary/5",
+  surface === "secondary-soft" && "bg-secondary/10",
+  surface === "accent-soft" && "bg-accent/10",
+  surface === "info-soft" && "bg-info/10",
+  surface === "success-soft" && "bg-success/10",
+  surface === "warning-soft" && "bg-warning/10",
+  surface === "error-soft" && "bg-error/10",
+  bordered && tone === "default" && borderTone === "default" && "border border-base-300",
+  bordered && tone === "default" && borderTone === "subtle" && "border border-base-200",
+  bordered && tone === "primary" && "border border-primary/20",
+  bordered && tone === "accent" && "border border-accent/20",
+  bordered && tone === "secondary" && "border border-secondary/20",
+  bordered && borderTone === "primary" && "border border-primary/20",
+  bordered && borderTone === "secondary" && "border border-secondary/20",
+  bordered && borderTone === "accent" && "border border-accent/20",
+  bordered && borderTone === "info" && "border border-info/20",
+  bordered && borderTone === "success" && "border border-success/20",
+  bordered && borderTone === "warning" && "border border-warning/20",
+  bordered && borderTone === "error" && "border border-error/20",
+  tone === "primary" && "bg-linear-to-br from-primary/10 to-primary/5",
+  tone === "accent" && "bg-linear-to-br from-accent/10 to-accent/5",
+  tone === "secondary" && "bg-linear-to-br from-secondary/10 to-secondary/5",
+  shadow === "inner" && "shadow-inner",
+  shadow === "soft" && "shadow-sm",
+  shadow === "large" && "shadow-lg",
+  padding === "dense" && "px-3 py-2",
+  padding === "compact" && "p-4",
+  padding === "comfortable" && "p-5",
+  padding === "default" && "p-6",
+  padding === "large" && "p-8",
+  marginBlock === "compact" && "my-2",
+  marginBlock === "normal" && "my-4",
+  marginBlock === "comfortable" && "my-6",
+  marginBlock === "spacious" && "my-8",
+  width === "full" && "w-full",
+  width === "contained" && "w-full max-w-xl",
+  rounding === "lg" && "rounded-lg",
+  rounding === "xl" && "rounded-xl",
+  rounding === "2xl" && "rounded-2xl",
+  overflow === "hidden" && "overflow-hidden",
+  interactive && "transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/20",
+  notProse && "not-prose",
+  notContent && "not-content",
+  cls,
+].filter(Boolean).join(" ");
+---
+<div class={classes} {...rest}>
+  <slot />
+</div>
