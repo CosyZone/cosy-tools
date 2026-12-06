@@ -39,7 +39,7 @@ const Tool = definition.component as unknown as (props: { lang?: string }) => un
 | 导出 | 内容 |
 | --- | --- |
 | `toolList` / `toolDefinitions` | 10 个通用工具（基于 cosy-ui） |
-| `extendedToolList` / `extendedToolDefinitions` | 3 个扩展工具：PDF 拆分 / PDF 小册子 / 节拍器（基于 `src/kit`） |
+| `extendedToolList` / `extendedToolDefinitions` | 4 个扩展工具：PDF 拆分 / PDF 小册子 / PDF 压缩 / 节拍器（基于 `src/kit`） |
 | `allToolList` | 以上全部，按 `order` 升序 |
 
 扩展工具依赖宿主的 Tailwind + daisyUI，并需要让 Tailwind 扫描本包源码：
@@ -72,6 +72,7 @@ export default defineConfig({
 | `cron` | `CronTool` | 解析 5 字段 Cron，展示接下来 N 次触发时间 |
 | `pdf-split` | `PdfSplitTool` | 按页码断点把 PDF 拆成多个文件并打包 ZIP（pdf-lib + jszip，纯浏览器本地） |
 | `pdf-booklet` | `PdfBookletTool` | 把 PDF 按小册子折页顺序拼版为可打印横向 PDF（pdf-lib） |
+| `pdf-compress` | `PdfCompressTool` | 三档压缩 PDF：轻度只重新打包，均衡 / 强力重编码内嵌 JPEG（pdf-lib + canvas） |
 | `metronome` | `MetronomeTool` | 在线节拍器：BPM / 拍号 / 细分 / 打拍定速 |
 
 ## 约定
@@ -95,7 +96,7 @@ src/tools/<id>/
 6. 纯逻辑（base64 / json / md5 / password / timestamp / unit / cron / barcode）一律从 toolkit 导入，不重复实现。
 7. 标记里不使用 Tailwind 或 `cosy:` 工具类；补充样式只写在 `src/styles.css` 里，全部挂在 `.cosy-tool` 之下（BEM）。
 
-扩展工具（`pdf-split` / `pdf-booklet` / `metronome`）是从 cofficlab 整体迁入的既有实现，
+扩展工具（`pdf-split` / `pdf-booklet` / `pdf-compress` / `metronome`）是从 cofficlab 整体迁入的既有实现，
 界面基于 `src/kit`（Tailwind + daisyUI），文案函数与目录元数据内联在各自目录里，不适用上述第 2、3、7 条。
 
 ## 样式
@@ -112,7 +113,7 @@ src/tools/<id>/
 ```bash
 pnpm test          # node --test：目录契约 + 三语文案完整性 + 工具纯逻辑
 pnpm check         # tsc --noEmit
-pnpm build:fixture # 在 fixture/ 里 astro build，渲染全部 13 个工具
+pnpm build:fixture # 在 fixture/ 里 astro build，渲染全部 14 个工具
 ```
 
 ## 目录
@@ -124,7 +125,7 @@ src/
 ├── styles.css      # .cosy-tool 下的补充样式
 ├── env.d.ts
 ├── kit/            # 工具 UI 底座（UI 组件 / 图标 / hooks / 共用文案），扩展工具使用
-└── tools/<id>/     # 13 个工具
+└── tools/<id>/     # 14 个工具
 fixture/            # 私有 Astro 应用，用于验证整包可构建
 test/               # node 测试 + .astro 解析钩子
 ```

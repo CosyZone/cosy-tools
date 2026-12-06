@@ -19,6 +19,7 @@ import { md5Definition } from "./tools/md5/index.ts";
 import { metronomeDefinition } from "./tools/metronome/index.ts";
 import { passwordDefinition } from "./tools/password/index.ts";
 import { pdfBookletDefinition } from "./tools/pdf-booklet/index.ts";
+import { pdfCompressDefinition } from "./tools/pdf-compress/index.ts";
 import { pdfSplitDefinition } from "./tools/pdf-split/index.ts";
 import { timeDefinition } from "./tools/time/index.ts";
 import { unitDefinition } from "./tools/unit/index.ts";
@@ -27,7 +28,7 @@ import { unitDefinition } from "./tools/unit/index.ts";
 export type ToolId = ToolMetaId;
 
 /** 扩展工具 id：目录元数据随实现内联，不在 `@coffic/cosy-toolkit` 的 `toolMeta` 里。 */
-export type ExtendedToolId = "pdf-split" | "pdf-booklet" | "metronome";
+export type ExtendedToolId = "pdf-split" | "pdf-booklet" | "pdf-compress" | "metronome";
 
 const byOrder = (a: ToolDefinition, b: ToolDefinition) =>
 	(a.order ?? 0) - (b.order ?? 0);
@@ -46,10 +47,11 @@ export const toolDefinitions: Record<ToolId, ToolDefinition> = {
 	unit: unitDefinition,
 };
 
-/** 扩展工具定义：PDF 拆分 / PDF 小册子 / 节拍器。 */
+/** 扩展工具定义：PDF 拆分 / PDF 小册子 / PDF 压缩 / 节拍器。 */
 export const extendedToolDefinitions: Record<ExtendedToolId, ToolDefinition> = {
 	"pdf-split": pdfSplitDefinition,
 	"pdf-booklet": pdfBookletDefinition,
+	"pdf-compress": pdfCompressDefinition,
 	metronome: metronomeDefinition,
 };
 
