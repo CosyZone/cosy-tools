@@ -1,0 +1,269 @@
+---
+import {
+	Button,
+	Card,
+	DeleteIcon,
+	DownloadIcon,
+	Flex,
+	Grid,
+	Input,
+	UploadIcon,
+} from "@coffic/cosy-ui";
+import "@coffic/cosy-ui/app.css";
+import "../../styles.css";
+import { toClientJson } from "../../i18n.ts";
+import { getFaviconText } from "./i18n.ts";
+
+interface Props {
+	lang?: string;
+}
+
+const { lang = "zh-cn" } = Astro.props as Props;
+const t = getFaviconText(lang);
+---
+
+<div class="cosy-tool" data-tool="favicon">
+	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
+
+	<Card width="full" padding="lg" rounded="xl" shadow="md">
+		<Flex direction="column" gap="lg">
+			<Flex direction="column" gap="xs">
+				<label class="cosy-tool__label" for="cosy-tool-favicon-file">{t.uploadImage}</label>
+				<Flex gap="sm" wrap align="center">
+					<Input
+						id="cosy-tool-favicon-file"
+						data-role="file"
+						type="file"
+						size="sm"
+						accept="image/*"
+						class="cosy-tool__grow"
+						aria-label={t.uploadImage}
+					/>
+					<Button variant="ghost" size="sm" data-action="clear" aria-label={t.clear}>
+						<span slot="icon-left" class="cosy-tool__icon">
+							<DeleteIcon size="16px" />
+						</span>
+						{t.clear}
+					</Button>
+				</Flex>
+				<p class="cosy-tool__hint">{t.supportedFormats}</p>
+			</Flex>
+
+			<Grid cols={{ base: 1, lg: 2 }} gap="lg">
+				<Flex direction="column" gap="sm">
+					<span class="cosy-tool__label">{t.preview}</span>
+					<div class="cosy-tool__preview">
+						<img class="cosy-tool__preview-image" data-role="preview" alt={t.previewAlt} hidden />
+						<span class="cosy-tool__hint" data-role="no-image">{t.noImageYet}</span>
+					</div>
+				</Flex>
+
+				<Flex direction="column" gap="sm">
+					<span class="cosy-tool__label">{t.generateIco}</span>
+					<p class="cosy-tool__hint">{t.generateIcoDesc1}</p>
+					<p class="cosy-tool__hint">{t.generateIcoDesc2}</p>
+					<Flex gap="sm" wrap>
+						<Button size="sm" data-action="generate" aria-label={t.generateIcoButton}>
+							<span slot="icon-left" class="cosy-tool__icon">
+								<UploadIcon size="16px" />
+							</span>
+							{t.generateIcoButton}
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							href="#"
+							download="favicon.ico"
+							data-action="download"
+							aria-label={t.downloadIco}
+							hidden
+						>
+							<span slot="icon-left" class="cosy-tool__icon">
+								<DownloadIcon size="16px" />
+							</span>
+							{t.downloadIco}
+						</Button>
+					</Flex>
+					<p class="cosy-tool__error" data-role="error" hidden></p>
+				</Flex>
+			</Grid>
+		</Flex>
+	</Card>
+</div>
+
+<script>
+	const SIZES = [16, 32, 48, 64];
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.bound === "1") return;
+		root.dataset.bound = "1";
+
+		const i18n = JSON.parse(
+			root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+		) as Record<string, string>;
+		const fileInputEl = root.querySelector<HTMLInputElement>('[data-role="file"]');
+		const previewImg = root.querySelector<HTMLImageElement>('[data-role="preview"]');
+		const noImageEl = root.querySelector<HTMLElement>('[data-role="no-image"]');
+		const errorEl = root.querySelector<HTMLElement>('[data-role="error"]');
+		const generateBtn = root.querySelector<HTMLElement>('[data-action="generate"]');
+		const clearBtn = root.querySelector<HTMLElement>('[data-action="clear"]');
+		const downloadBtn = root.querySelector<HTMLAnchorElement>('[data-action="download"]');
+
+		if (
+			!fileInputEl ||
+			!previewImg ||
+			!noImageEl ||
+			!errorEl ||
+			!generateBtn ||
+			!clearBtn ||
+			!downloadBtn
+		)
+			return;
+
+		let previewUrl: string | null = null;
+		let icoUrl: string | null = null;
+
+		const setError = (message: string) => {
+			errorEl.textContent = message;
+			errorEl.hidden = !message;
+		};
+
+		const revokeIco = () => {
+			if (icoUrl) {
+				URL.revokeObjectURL(icoUrl);
+				icoUrl = null;
+			}
+		};
+
+		const revokePreview = () => {
+			if (previewUrl) {
+				URL.revokeObjectURL(previewUrl);
+				previewUrl = null;
+			}
+		};
+
+		const handleFile = (file: File | undefined) => {
+			if (!file) return;
+			if (!file.type.startsWith("image/")) {
+				setError(i18n.pleaseUploadImage ?? "");
+				return;
+			}
+			setError("");
+			revokeIco();
+			revokePreview();
+			previewUrl = URL.createObjectURL(file);
+			previewImg.src = previewUrl;
+			previewImg.hidden = false;
+			noImageEl.hidden = true;
+			downloadBtn.hidden = true;
+		};
+
+		const dataUrlToUint8 = (dataUrl: string): Uint8Array => {
+			const base64 = dataUrl.split(",")[1] ?? "";
+			const binary = atob(base64);
+			const bytes = new Uint8Array(binary.length);
+			for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+			return bytes;
+		};
+
+		const drawToPng = (img: HTMLImageElement, size: number): Uint8Array => {
+			const canvas = document.createElement("canvas");
+			canvas.width = size;
+			canvas.height = size;
+			const ctx = canvas.getContext("2d");
+			if (!ctx) throw new Error("Canvas not supported");
+			const scale = Math.min(size / img.width, size / img.height);
+			const targetW = img.width * scale;
+			const targetH = img.height * scale;
+			ctx.clearRect(0, 0, size, size);
+			ctx.drawImage(img, (size - targetW) / 2, (size - targetH) / 2, targetW, targetH);
+			return dataUrlToUint8(canvas.toDataURL("image/png"));
+		};
+
+		const buildIco = (pngBuffers: Uint8Array[]): Uint8Array => {
+			const count = pngBuffers.length;
+			const headerSize = 6;
+			const entrySize = 16;
+			const dirSize = headerSize + count * entrySize;
+			let offset = dirSize;
+			let totalSize = dirSize;
+			for (const buf of pngBuffers) totalSize += buf.length;
+
+			const ico = new Uint8Array(totalSize);
+			const view = new DataView(ico.buffer);
+			view.setUint16(0, 0, true);
+			view.setUint16(2, 1, true);
+			view.setUint16(4, count, true);
+
+			let cursor = headerSize;
+			for (let i = 0; i < count; i++) {
+				const buf = pngBuffers[i];
+				const size = SIZES[i];
+				ico[cursor] = size === 256 ? 0 : size;
+				ico[cursor + 1] = size === 256 ? 0 : size;
+				ico[cursor + 2] = 0;
+				ico[cursor + 3] = 0;
+				view.setUint16(cursor + 4, 1, true);
+				view.setUint16(cursor + 6, 32, true);
+				view.setUint32(cursor + 8, buf.length, true);
+				view.setUint32(cursor + 12, offset, true);
+				cursor += entrySize;
+				ico.set(buf, offset);
+				offset += buf.length;
+			}
+			return ico;
+		};
+
+		const generate = async () => {
+			if (!previewUrl) {
+				setError(i18n.pleaseUploadImageFirst ?? "");
+				return;
+			}
+			setError("");
+			try {
+				const img = new Image();
+				img.crossOrigin = "anonymous";
+				img.src = previewUrl;
+				await new Promise<void>((resolve, reject) => {
+					img.onload = () => resolve();
+					img.onerror = () => reject(new Error("Image load failed"));
+				});
+				const pngBuffers = SIZES.map((size) => drawToPng(img, size));
+				const icoBytes = buildIco(pngBuffers);
+				revokeIco();
+				const clone = new Uint8Array(icoBytes.length);
+				clone.set(icoBytes);
+				icoUrl = URL.createObjectURL(new Blob([clone.buffer], { type: "image/x-icon" }));
+				downloadBtn.href = icoUrl;
+				downloadBtn.hidden = false;
+			} catch (error) {
+				console.error(error);
+				setError(i18n.generationFailed ?? "");
+			}
+		};
+
+		const clearAll = () => {
+			fileInputEl.value = "";
+			revokePreview();
+			revokeIco();
+			previewImg.hidden = true;
+			previewImg.removeAttribute("src");
+			noImageEl.hidden = false;
+			downloadBtn.hidden = true;
+			setError("");
+		};
+
+		fileInputEl.addEventListener("change", () => handleFile(fileInputEl.files?.[0]));
+		generateBtn.addEventListener("click", generate);
+		clearBtn.addEventListener("click", clearAll);
+	}
+
+	function init() {
+		document
+			.querySelectorAll<HTMLElement>('[data-tool="favicon"]')
+			.forEach(bind);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>

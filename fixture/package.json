@@ -1,0 +1,13 @@
+{
+	"name": "@coffic/cosy-tools-fixture",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"build": "astro build"
+	},
+	"dependencies": {
+		"@coffic/cosy-tools": "link:..",
+		"astro": "^7.0.0"
+	}
+}

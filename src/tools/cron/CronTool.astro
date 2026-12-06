@@ -1,0 +1,260 @@
+---
+import { Alert, Button, Card, Flex, Grid, Input, RefreshIcon, Select } from "@coffic/cosy-ui";
+import "@coffic/cosy-ui/app.css";
+import "../../styles.css";
+import { nextOccurrences } from "@coffic/cosy-toolkit/cron";
+import { toClientJson } from "../../i18n.ts";
+import { getCronText } from "./i18n.ts";
+
+interface Props {
+	lang?: string;
+}
+
+const { lang = "zh-cn" } = Astro.props as Props;
+const t = getCronText(lang);
+
+const FALLBACK_TIMEZONES = [
+	"UTC",
+	"Asia/Shanghai",
+	"Asia/Tokyo",
+	"Asia/Singapore",
+	"Asia/Kolkata",
+	"Europe/London",
+	"Europe/Paris",
+	"America/New_York",
+	"America/Los_Angeles",
+	"Australia/Sydney",
+];
+
+const DEFAULT_EXPRESSION = "*/5 * * * *";
+const DEFAULT_COUNT = 8;
+
+let initialRows: string[] = [];
+try {
+	const occurrences = nextOccurrences(DEFAULT_EXPRESSION, DEFAULT_COUNT);
+	const formatter = new Intl.DateTimeFormat(t.dateLocale, {
+		timeZone: "UTC",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit",
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+		hour12: false,
+	});
+	initialRows = occurrences.map((date) => formatter.format(date));
+} catch {
+	initialRows = [];
+}
+---
+
+<div class="cosy-tool" data-tool="cron">
+	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
+
+	<Card width="full" padding="lg" rounded="xl" shadow="md">
+		<Flex direction="column" gap="lg">
+			<Grid cols={{ base: 1, lg: 3 }} gap="lg">
+				<Flex direction="column" gap="sm">
+					<label class="cosy-tool__label" for="cosy-cron-expression">{t.cronExpression}</label>
+					<Input
+						id="cosy-cron-expression"
+						data-role="cron"
+						type="text"
+						value={DEFAULT_EXPRESSION}
+						placeholder={DEFAULT_EXPRESSION}
+						aria-label={t.cronExpression}
+					/>
+					<p class="cosy-tool__hint">{t.formatHelp}</p>
+				</Flex>
+
+				<Flex direction="column" gap="sm">
+					<label class="cosy-tool__label" for="cosy-cron-count">{t.count}</label>
+					<Input
+						id="cosy-cron-count"
+						data-role="count"
+						type="number"
+						min="1"
+						max="30"
+						value={String(DEFAULT_COUNT)}
+						aria-label={t.count}
+					/>
+				</Flex>
+
+				<Flex direction="column" gap="sm">
+					<label class="cosy-tool__label" for="cosy-cron-tz">{t.timeZone}</label>
+					<Select id="cosy-cron-tz" data-role="tz" size="sm" aria-label={t.timeZone}>
+						{FALLBACK_TIMEZONES.map((zone) => <option value={zone}>{zone}</option>)}
+					</Select>
+				</Flex>
+			</Grid>
+
+			<Flex gap="sm" wrap>
+				<Button data-action="compute" aria-label={t.compute}>{t.compute}</Button>
+				<Button variant="outline" data-action="reset" aria-label={t.reset}>
+					<span slot="icon-left" class="cosy-tool__icon">
+						<RefreshIcon size="16px" />
+					</span>
+					{t.reset}
+				</Button>
+			</Flex>
+
+			<div data-role="error" hidden>
+				<Alert type="warning" variant="soft" closable={false}>
+					<span data-role="error-text"></span>
+				</Alert>
+			</div>
+
+			<table class="cosy-tool__table">
+				<thead>
+					<tr>
+						<th class="cosy-tool__table-index">{t.indexColumn}</th>
+						<th>{t.runAt}</th>
+					</tr>
+				</thead>
+				<tbody data-role="rows">
+					{
+						initialRows.map((row, index) => (
+							<tr>
+								<td>{index + 1}</td>
+								<td class="cosy-tool__mono">{row}</td>
+							</tr>
+						))
+					}
+					{
+						initialRows.length === 0 && (
+							<tr>
+								<td colspan="2">{t.noResults}</td>
+							</tr>
+						)
+					}
+				</tbody>
+			</table>
+		</Flex>
+	</Card>
+</div>
+
+<script>
+	import { nextOccurrences } from "@coffic/cosy-toolkit/cron";
+
+	const FALLBACK_TIMEZONES = [
+		"UTC",
+		"Asia/Shanghai",
+		"Asia/Tokyo",
+		"Asia/Singapore",
+		"Asia/Kolkata",
+		"Europe/London",
+		"Europe/Paris",
+		"America/New_York",
+		"America/Los_Angeles",
+		"Australia/Sydney",
+	];
+	const DEFAULT_EXPRESSION = "*/5 * * * *";
+	const DEFAULT_COUNT = 8;
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.bound === "1") return;
+		root.dataset.bound = "1";
+
+		const i18n = JSON.parse(
+			root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+		) as Record<string, string>;
+		const cronEl = root.querySelector<HTMLInputElement>('[data-role="cron"]');
+		const countEl = root.querySelector<HTMLInputElement>('[data-role="count"]');
+		const tzEl = root.querySelector<HTMLSelectElement>('[data-role="tz"]');
+		const errorEl = root.querySelector<HTMLElement>('[data-role="error"]');
+		const errorTextEl = root.querySelector<HTMLElement>('[data-role="error-text"]');
+		const rowsEl = root.querySelector<HTMLElement>('[data-role="rows"]');
+
+		if (!cronEl || !countEl || !tzEl || !errorEl || !errorTextEl || !rowsEl) return;
+
+		const formatDate = (date: Date) =>
+			new Intl.DateTimeFormat(i18n.dateLocale || "en-US", {
+				timeZone: tzEl.value || "UTC",
+				year: "numeric",
+				month: "2-digit",
+				day: "2-digit",
+				hour: "2-digit",
+				minute: "2-digit",
+				second: "2-digit",
+				hour12: false,
+			}).format(date);
+
+		const setError = (message: string) => {
+			errorTextEl.textContent = message;
+			errorEl.hidden = !message;
+		};
+
+		const render = (occurrences: Date[]) => {
+			rowsEl.textContent = "";
+			if (occurrences.length === 0) {
+				const tr = document.createElement("tr");
+				const td = document.createElement("td");
+				td.colSpan = 2;
+				td.textContent = i18n.noResults ?? "";
+				tr.appendChild(td);
+				rowsEl.appendChild(tr);
+				return;
+			}
+			occurrences.forEach((occurrence, index) => {
+				const tr = document.createElement("tr");
+				const indexCell = document.createElement("td");
+				indexCell.textContent = String(index + 1);
+				const valueCell = document.createElement("td");
+				valueCell.className = "cosy-tool__mono";
+				valueCell.textContent = formatDate(occurrence);
+				tr.appendChild(indexCell);
+				tr.appendChild(valueCell);
+				rowsEl.appendChild(tr);
+			});
+		};
+
+		const compute = () => {
+			const rawCount = Number(countEl.value);
+			const count = Number.isFinite(rawCount)
+				? Math.min(30, Math.max(1, Math.trunc(rawCount)))
+				: DEFAULT_COUNT;
+			countEl.value = String(count);
+			try {
+				setError("");
+				render(nextOccurrences(cronEl.value, count));
+			} catch (error) {
+				setError(error instanceof Error ? error.message : (i18n.parseFailed ?? ""));
+				render([]);
+			}
+		};
+
+		const reset = () => {
+			cronEl.value = DEFAULT_EXPRESSION;
+			countEl.value = String(DEFAULT_COUNT);
+			compute();
+		};
+
+		const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+		const zones =
+			typeof Intl.supportedValuesOf === "function"
+				? (Intl.supportedValuesOf("timeZone") as string[])
+				: FALLBACK_TIMEZONES;
+		tzEl.textContent = "";
+		for (const zone of zones) {
+			const option = document.createElement("option");
+			option.value = zone;
+			option.textContent = zone;
+			tzEl.appendChild(option);
+		}
+		tzEl.value = zones.includes(browserTimeZone) ? browserTimeZone : "UTC";
+
+		compute();
+		tzEl.addEventListener("change", compute);
+		root
+			.querySelector('[data-action="compute"]')
+			?.addEventListener("click", compute);
+		root.querySelector('[data-action="reset"]')?.addEventListener("click", reset);
+	}
+
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-tool="cron"]').forEach(bind);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>

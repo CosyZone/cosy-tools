@@ -1,0 +1,35 @@
+---
+import { toolList } from "@coffic/cosy-tools";
+import { resolveToolText } from "@coffic/cosy-toolkit/catalog";
+
+const lang = "zh-cn";
+const components = toolList.map((definition) => ({
+	definition,
+	Component: definition.component as unknown as (props: {
+		lang?: string;
+	}) => unknown,
+}));
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>@coffic/cosy-tools fixture</title>
+	</head>
+	<body>
+		<main style="max-width: 64rem; margin: 0 auto; padding: 2rem 1rem;">
+			<h1>@coffic/cosy-tools</h1>
+			{
+				components.map(({ definition, Component }) => (
+					<section style="margin-bottom: 3rem;">
+						<h2>{resolveToolText(definition.title, lang)}</h2>
+						<p>{resolveToolText(definition.description, lang)}</p>
+						<Component lang={lang} />
+					</section>
+				))
+			}
+		</main>
+	</body>
+</html>

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.astro/
+fixture/dist/
+fixture/.astro/
+fixture/node_modules/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+logs/
+
+# Test coverage
+coverage/

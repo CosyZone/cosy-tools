@@ -1,0 +1,250 @@
+/*
+ * @coffic/cosy-tools 补充样式。
+ *
+ * 只写 cosy-ui 组件表达不了的部分，全部挂在 `.cosy-tool` 之下，
+ * BEM 命名，不使用 Tailwind，也不使用 `cosy:` 工具类。
+ */
+
+.cosy-tool {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	width: 100%;
+	min-width: 0;
+}
+
+/* cosy-ui 的 Text 默认带 1em 下边距，工具内部统一抹平。 */
+.cosy-tool .cosy-text {
+	margin-bottom: 0;
+}
+
+/*
+ * cosy-ui 组件自带 `display:flex / inline-flex` 等声明，
+ * 会盖掉浏览器 UA 样式表里的 `[hidden] { display:none }`。
+ * 工具脚本大量用 `hidden` 做显隐切换，这里统一兜底。
+ */
+.cosy-tool [hidden] {
+	display: none !important;
+}
+
+/* ---------- 通用排版 ---------- */
+
+.cosy-tool__label {
+	margin: 0;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--color-base-content, #1d1d1d);
+}
+
+.cosy-tool__note {
+	margin: 0;
+	font-size: 0.8125rem;
+	opacity: 0.7;
+	text-align: center;
+}
+
+.cosy-tool__mono {
+	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.cosy-tool__break {
+	word-break: break-all;
+	overflow-wrap: anywhere;
+}
+
+.cosy-tool__grow {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+
+/* 图标包裹层：图标组件不转发 data-*，需要切换显隐时由外层 span 承担。 */
+.cosy-tool__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+}
+
+/* ---------- 结果块（MD5 摘要、只读输出等） ---------- */
+
+.cosy-tool__result {
+	margin: 0;
+	min-height: 1.5rem;
+	font-size: 0.8125rem;
+	opacity: 0.85;
+	word-break: break-all;
+	overflow-wrap: anywhere;
+}
+
+.cosy-tool__result-box {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: 100%;
+	padding: 0.75rem;
+	border: 1px solid var(--color-base-300, #d7d7d7);
+	border-radius: 0.75rem;
+	background-color: color-mix(
+		in srgb,
+		var(--color-base-200, #e9e9e9) 45%,
+		transparent
+	);
+}
+
+.cosy-tool__result-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+/* ---------- 输入 / 输出并排区 ---------- */
+
+.cosy-tool__editor {
+	min-height: 16rem;
+}
+
+.cosy-tool__editor--compact {
+	min-height: 8rem;
+}
+
+.cosy-tool__output-stack {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 16rem;
+}
+
+.cosy-tool__output-stack > .cosy-textarea {
+	flex: 1 1 auto;
+}
+
+/* ---------- 预览区（Favicon / 条码） ---------- */
+
+.cosy-tool__preview {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	max-width: 20rem;
+	aspect-ratio: 1;
+	padding: 0.5rem;
+	border: 1px dashed var(--color-base-300, #d7d7d7);
+	border-radius: 0.75rem;
+	background-color: color-mix(
+		in srgb,
+		var(--color-base-200, #e9e9e9) 35%,
+		transparent
+	);
+}
+
+.cosy-tool__preview--wide {
+	max-width: none;
+	min-height: 18rem;
+}
+
+.cosy-tool__preview-image {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
+.cosy-tool__canvas {
+	max-width: 100%;
+	height: auto;
+}
+
+/* ---------- 选项 / 模式切换按钮 ---------- */
+
+.cosy-tool__choice {
+	justify-content: flex-start;
+}
+
+.cosy-tool__choice--active {
+	border-color: var(--color-primary, #4b6bfb);
+	background-color: color-mix(
+		in srgb,
+		var(--color-primary, #4b6bfb) 12%,
+		transparent
+	);
+	color: var(--color-primary, #4b6bfb);
+}
+
+/* ---------- 键值行（时间戳结果等） ---------- */
+
+.cosy-tool__kv {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.cosy-tool__kv > .cosy-tool__label {
+	flex: none;
+}
+
+.cosy-tool__kv-value {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	min-width: 0;
+	text-align: right;
+}
+
+/* ---------- 表格（Cron 触发时间） ---------- */
+
+.cosy-tool__table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+}
+
+.cosy-tool__table th,
+.cosy-tool__table td {
+	padding: 0.5rem 0.75rem;
+	text-align: left;
+	border-bottom: 1px solid var(--color-base-300, #d7d7d7);
+}
+
+.cosy-tool__table th {
+	font-weight: 600;
+	opacity: 0.75;
+}
+
+.cosy-tool__table tbody tr:nth-child(even) {
+	background-color: color-mix(
+		in srgb,
+		var(--color-base-200, #e9e9e9) 35%,
+		transparent
+	);
+}
+
+.cosy-tool__table-index {
+	width: 4rem;
+}
+
+/* ---------- 提示 / 错误 ---------- */
+
+.cosy-tool__error {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--color-error, #dc2626);
+}
+
+.cosy-tool__hint {
+	margin: 0;
+	font-size: 0.75rem;
+	opacity: 0.7;
+}
+
+.cosy-tool__pre {
+	margin: 0;
+	white-space: pre-wrap;
+	word-break: break-all;
+	font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}

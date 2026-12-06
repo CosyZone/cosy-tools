@@ -1,0 +1,223 @@
+---
+import {
+	Button,
+	Card,
+	Field,
+	Flex,
+	Grid,
+	Input,
+	RefreshIcon,
+	Select,
+} from "@coffic/cosy-ui";
+import "@coffic/cosy-ui/app.css";
+import "../../styles.css";
+import { toClientJson } from "../../i18n.ts";
+import type { UnitCategory } from "@coffic/cosy-toolkit/unit";
+import { getUnitText } from "./i18n.ts";
+
+interface Props {
+	lang?: string;
+}
+
+const { lang = "zh-cn" } = Astro.props as Props;
+const t = getUnitText(lang);
+
+interface UnitOption {
+	value: string;
+	label: string;
+}
+
+const categories: Array<{ key: UnitCategory; label: string }> = [
+	{ key: "length", label: t.length },
+	{ key: "mass", label: t.mass },
+	{ key: "temperature", label: t.temperature },
+];
+
+const unitsMap: Record<UnitCategory, UnitOption[]> = {
+	length: [
+		{ value: "m", label: "m" },
+		{ value: "km", label: "km" },
+		{ value: "cm", label: "cm" },
+		{ value: "mm", label: "mm" },
+		{ value: "mi", label: t.mile },
+		{ value: "ft", label: t.foot },
+		{ value: "in", label: t.inch },
+	],
+	mass: [
+		{ value: "kg", label: "kg" },
+		{ value: "g", label: "g" },
+		{ value: "lb", label: t.pound },
+		{ value: "oz", label: t.ounce },
+	],
+	temperature: [
+		{ value: "C", label: t.celsius },
+		{ value: "F", label: t.fahrenheit },
+		{ value: "K", label: t.kelvin },
+	],
+};
+---
+
+<div class="cosy-tool" data-tool="unit">
+	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
+	<script
+		type="application/json"
+		data-role="units"
+		set:html={toClientJson(unitsMap)}
+	></script>
+
+	<Card width="full" padding="lg" rounded="xl" shadow="md">
+		<Flex direction="column" gap="lg">
+			<Flex justify="end">
+				<Button variant="ghost" size="sm" data-action="reset" aria-label={t.reset}>
+					<span slot="icon-left" class="cosy-tool__icon">
+						<RefreshIcon size="14px" />
+					</span>
+					{t.reset}
+				</Button>
+			</Flex>
+
+			<Grid cols={{ base: 1, md: 3 }} gap="md">
+				<Field label={t.category} for="cosy-tool-unit-category">
+					<Select id="cosy-tool-unit-category" data-role="category" aria-label={t.category}>
+						{categories.map((category) => <option value={category.key}>{category.label}</option>)}
+					</Select>
+				</Field>
+
+				<Field label={t.from} for="cosy-tool-unit-from">
+					<Select id="cosy-tool-unit-from" data-role="from" aria-label={t.from}>
+						{unitsMap.length.map((unit) => <option value={unit.value}>{unit.label}</option>)}
+					</Select>
+				</Field>
+
+				<Field label={t.to} for="cosy-tool-unit-to">
+					<Select id="cosy-tool-unit-to" data-role="to" aria-label={t.to}>
+						{unitsMap.length.map((unit) => <option value={unit.value}>{unit.label}</option>)}
+					</Select>
+				</Field>
+			</Grid>
+
+			<Grid cols={{ base: 1, md: 2 }} gap="md">
+				<Field label={t.inputValue} for="cosy-tool-unit-input">
+					<Input
+						id="cosy-tool-unit-input"
+						data-role="input"
+						type="number"
+						inputmode="decimal"
+						value="1"
+						placeholder={t.enterNumber}
+						aria-label={t.inputValue}
+					/>
+				</Field>
+
+				<Field label={t.result} for="cosy-tool-unit-result">
+					<Input
+						id="cosy-tool-unit-result"
+						data-role="result"
+						type="text"
+						class="cosy-tool__mono"
+						readonly
+						value="0"
+						aria-label={t.result}
+					/>
+				</Field>
+			</Grid>
+		</Flex>
+	</Card>
+</div>
+
+<script>
+	import { convertUnit, formatNumber, type UnitCategory } from "@coffic/cosy-toolkit/unit";
+
+	interface UnitOption {
+		value: string;
+		label: string;
+	}
+
+	const DEFAULTS: Record<string, { from: string; to: string }> = {
+		length: { from: "m", to: "km" },
+		mass: { from: "kg", to: "g" },
+		temperature: { from: "C", to: "F" },
+	};
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.bound === "1") return;
+		root.dataset.bound = "1";
+
+		const i18n = JSON.parse(
+			root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+		) as Record<string, string>;
+		const unitsMap = JSON.parse(
+			root.querySelector('[data-role="units"]')?.textContent ?? "{}",
+		) as Record<string, UnitOption[]>;
+		const categoryEl = root.querySelector<HTMLSelectElement>('[data-role="category"]');
+		const fromEl = root.querySelector<HTMLSelectElement>('[data-role="from"]');
+		const toEl = root.querySelector<HTMLSelectElement>('[data-role="to"]');
+		const inputEl = root.querySelector<HTMLInputElement>('[data-role="input"]');
+		const resultEl = root.querySelector<HTMLInputElement>('[data-role="result"]');
+		const resetBtn = root.querySelector<HTMLElement>('[data-action="reset"]');
+
+		if (!categoryEl || !fromEl || !toEl || !inputEl || !resultEl || !resetBtn)
+			return;
+
+		const setOptions = (
+			select: HTMLSelectElement,
+			units: UnitOption[],
+			selected: string,
+		) => {
+			select.innerHTML = "";
+			for (const unit of units) {
+				const option = document.createElement("option");
+				option.value = unit.value;
+				option.textContent = unit.label;
+				if (unit.value === selected) option.selected = true;
+				select.appendChild(option);
+			}
+		};
+
+		const doConvert = () => {
+			const num = Number(inputEl.value);
+			if (inputEl.value.trim() === "" || Number.isNaN(num)) {
+				resultEl.value = i18n.invalidNumber ?? "";
+				return;
+			}
+			resultEl.value = formatNumber(
+				convertUnit(
+					num,
+					categoryEl.value as UnitCategory,
+					fromEl.value,
+					toEl.value,
+				),
+			);
+		};
+
+		const onCategoryChange = () => {
+			const category = categoryEl.value;
+			const units = unitsMap[category] ?? [];
+			const defaults = DEFAULTS[category] ?? { from: "", to: "" };
+			setOptions(fromEl, units, defaults.from);
+			setOptions(toEl, units, defaults.to);
+			doConvert();
+		};
+
+		const reset = () => {
+			categoryEl.value = "length";
+			inputEl.value = "1";
+			onCategoryChange();
+		};
+
+		categoryEl.addEventListener("change", onCategoryChange);
+		fromEl.addEventListener("change", doConvert);
+		toEl.addEventListener("change", doConvert);
+		inputEl.addEventListener("input", doConvert);
+		resetBtn.addEventListener("click", reset);
+
+		onCategoryChange();
+	}
+
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-tool="unit"]').forEach(bind);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>

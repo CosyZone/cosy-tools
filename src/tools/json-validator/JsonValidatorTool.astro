@@ -1,0 +1,209 @@
+---
+import {
+	Alert,
+	Button,
+	Card,
+	CheckIcon,
+	ClipboardIcon,
+	DeleteIcon,
+	Flex,
+	Grid,
+	Textarea,
+} from "@coffic/cosy-ui";
+import "@coffic/cosy-ui/app.css";
+import "../../styles.css";
+import { toClientJson } from "../../i18n.ts";
+import { getJsonValidatorText } from "./i18n.ts";
+
+interface Props {
+	lang?: string;
+}
+
+const { lang = "zh-cn" } = Astro.props as Props;
+const t = getJsonValidatorText(lang);
+---
+
+<div class="cosy-tool" data-tool="json-validator">
+	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
+
+	<Card width="full" padding="lg" rounded="xl" shadow="md">
+		<Flex direction="column" gap="md">
+			<Grid cols={{ base: 1, lg: 2 }} gap="md">
+				<Flex direction="column" gap="xs">
+					<div class="cosy-tool__result-head">
+						<label class="cosy-tool__label" for="cosy-tool-json-input">{t.jsonInput}</label>
+						<Button variant="ghost" size="xs" data-action="clear" aria-label={t.clear} hidden>
+							<span slot="icon-left" class="cosy-tool__icon">
+								<DeleteIcon size="14px" />
+							</span>
+							{t.clear}
+						</Button>
+					</div>
+					<Textarea
+						id="cosy-tool-json-input"
+						data-role="input"
+						class="cosy-tool__editor cosy-tool__mono"
+						placeholder={t.pasteJsonHere}
+						aria-label={t.jsonInput}
+					/>
+				</Flex>
+
+				<Flex direction="column" gap="xs">
+					<div class="cosy-tool__result-head">
+						<label class="cosy-tool__label" for="cosy-tool-json-output">{t.formattedOutput}</label>
+						<Flex gap="xs" data-role="actions" hidden>
+							<Button variant="ghost" size="xs" data-action="compress" aria-label={t.compress}>
+								{t.compress}
+							</Button>
+							<Button variant="ghost" size="xs" data-action="copy" aria-label={t.copy}>
+								<span slot="icon-left" class="cosy-tool__icon" data-role="copy-icon">
+									<ClipboardIcon size="14px" />
+								</span>
+								<span class="cosy-tool__icon" data-role="copied-icon" hidden>
+									<CheckIcon size="14px" />
+								</span>
+								<span data-role="copy-text">{t.copy}</span>
+							</Button>
+						</Flex>
+					</div>
+
+					<Textarea
+						id="cosy-tool-json-output"
+						data-role="output"
+						class="cosy-tool__editor cosy-tool__mono"
+						readonly
+						placeholder={t.emptyOutput}
+						aria-label={t.formattedOutput}
+					/>
+
+					<div data-role="error" hidden>
+						<Alert type="error" variant="soft" closable={false}>
+							<strong>{t.invalidJson}</strong>
+							<p class="cosy-tool__pre" data-role="error-text"></p>
+						</Alert>
+					</div>
+				</Flex>
+			</Grid>
+
+			<p class="cosy-tool__note">{t.localProcessing}</p>
+		</Flex>
+	</Card>
+</div>
+
+<script>
+	import { formatJson, minifyJson } from "@coffic/cosy-toolkit/json";
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.bound === "1") return;
+		root.dataset.bound = "1";
+
+		const i18n = JSON.parse(
+			root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+		) as Record<string, string>;
+		const inputEl = root.querySelector<HTMLTextAreaElement>('[data-role="input"]');
+		const outputEl = root.querySelector<HTMLTextAreaElement>('[data-role="output"]');
+		const errorEl = root.querySelector<HTMLElement>('[data-role="error"]');
+		const errorTextEl = root.querySelector<HTMLElement>('[data-role="error-text"]');
+		const clearBtn = root.querySelector<HTMLElement>('[data-action="clear"]');
+		const actionsEl = root.querySelector<HTMLElement>('[data-role="actions"]');
+		const compressBtn = root.querySelector<HTMLElement>('[data-action="compress"]');
+		const copyBtn = root.querySelector<HTMLElement>('[data-action="copy"]');
+		const copyIconEl = root.querySelector<HTMLElement>('[data-role="copy-icon"]');
+		const copiedIconEl = root.querySelector<HTMLElement>('[data-role="copied-icon"]');
+		const copyTextEl = root.querySelector<HTMLElement>('[data-role="copy-text"]');
+
+		if (
+			!inputEl ||
+			!outputEl ||
+			!errorEl ||
+			!errorTextEl ||
+			!clearBtn ||
+			!actionsEl ||
+			!compressBtn ||
+			!copyBtn
+		)
+			return;
+
+		const resetCopyFeedback = () => {
+			if (copyIconEl) copyIconEl.hidden = false;
+			if (copiedIconEl) copiedIconEl.hidden = true;
+			if (copyTextEl) copyTextEl.textContent = i18n.copy ?? "";
+		};
+
+		const setError = (message: string) => {
+			errorTextEl.textContent = message;
+			errorEl.hidden = !message;
+			outputEl.hidden = !!message;
+		};
+
+		const validateAndFormat = () => {
+			const raw = inputEl.value;
+			clearBtn.hidden = !raw;
+			if (!raw.trim()) {
+				outputEl.value = "";
+				setError("");
+				actionsEl.hidden = true;
+				return;
+			}
+			try {
+				outputEl.value = formatJson(raw);
+				setError("");
+				actionsEl.hidden = false;
+			} catch (error) {
+				outputEl.value = "";
+				setError(error instanceof Error ? error.message : String(error));
+				actionsEl.hidden = true;
+			}
+			resetCopyFeedback();
+		};
+
+		const clearAll = () => {
+			inputEl.value = "";
+			outputEl.value = "";
+			setError("");
+			clearBtn.hidden = true;
+			actionsEl.hidden = true;
+			resetCopyFeedback();
+		};
+
+		const compress = () => {
+			if (!inputEl.value.trim()) return;
+			try {
+				outputEl.value = minifyJson(inputEl.value);
+				setError("");
+				actionsEl.hidden = false;
+			} catch (error) {
+				setError(error instanceof Error ? error.message : String(error));
+				actionsEl.hidden = true;
+			}
+			resetCopyFeedback();
+		};
+
+		const copyOutput = async () => {
+			if (!outputEl.value) return;
+			try {
+				await navigator.clipboard.writeText(outputEl.value);
+				if (copyIconEl) copyIconEl.hidden = true;
+				if (copiedIconEl) copiedIconEl.hidden = false;
+				if (copyTextEl) copyTextEl.textContent = i18n.copied ?? "";
+				setTimeout(resetCopyFeedback, 1500);
+			} catch {
+				setError(i18n.copyFailed ?? "");
+			}
+		};
+
+		inputEl.addEventListener("input", validateAndFormat);
+		clearBtn.addEventListener("click", clearAll);
+		compressBtn.addEventListener("click", compress);
+		copyBtn.addEventListener("click", copyOutput);
+	}
+
+	function init() {
+		document
+			.querySelectorAll<HTMLElement>('[data-tool="json-validator"]')
+			.forEach(bind);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>

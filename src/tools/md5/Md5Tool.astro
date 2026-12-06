@@ -1,0 +1,196 @@
+---
+import {
+	Button,
+	Card,
+	CheckIcon,
+	ClipboardIcon,
+	DeleteIcon,
+	Field,
+	Flex,
+	Grid,
+	Textarea,
+} from "@coffic/cosy-ui";
+import "@coffic/cosy-ui/app.css";
+import "../../styles.css";
+import { toClientJson } from "../../i18n.ts";
+import { getMd5Text } from "./i18n.ts";
+
+interface Props {
+	lang?: string;
+}
+
+const { lang = "zh-cn" } = Astro.props as Props;
+const t = getMd5Text(lang);
+---
+
+<div class="cosy-tool" data-tool="md5">
+	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
+
+	<Card width="full" padding="lg" rounded="xl" shadow="md">
+		<Flex direction="column" gap="md">
+			<Field label={t.inputText} for="cosy-tool-md5-input">
+				<Textarea
+					id="cosy-tool-md5-input"
+					data-role="input"
+					class="cosy-tool__editor--compact"
+					placeholder={t.inputPlaceholder}
+					aria-label={t.inputText}
+				/>
+			</Field>
+
+			<Flex gap="sm" wrap justify="start">
+				<Button size="sm" data-action="compute" aria-label={t.calculateMd5}>
+					{t.calculateMd5}
+				</Button>
+				<Button variant="ghost" size="sm" data-action="clear" aria-label={t.clear}>
+					<span slot="icon-left" class="cosy-tool__icon">
+						<DeleteIcon size="16px" />
+					</span>
+					{t.clear}
+				</Button>
+			</Flex>
+
+			<Grid cols={{ base: 1, lg: 2 }} gap="md">
+				<div class="cosy-tool__result-box">
+					<div class="cosy-tool__result-head">
+						<span class="cosy-tool__label">{t.lowercase32}</span>
+						<Button
+							variant="ghost"
+							size="xs"
+							data-copy="lower"
+							aria-label={t.copy}
+							hidden
+						>
+							<span slot="icon-left" class="cosy-tool__icon" data-role="icon-lower">
+								<ClipboardIcon size="14px" />
+							</span>
+							<span class="cosy-tool__icon" data-role="icon-lower-check" hidden>
+								<CheckIcon size="14px" />
+							</span>
+							<span>{t.copy}</span>
+						</Button>
+					</div>
+					<p class="cosy-tool__result cosy-tool__mono" data-role="hash-lower">
+						{t.emptyOutput}
+					</p>
+				</div>
+
+				<div class="cosy-tool__result-box">
+					<div class="cosy-tool__result-head">
+						<span class="cosy-tool__label">{t.uppercase32}</span>
+						<Button
+							variant="ghost"
+							size="xs"
+							data-copy="upper"
+							aria-label={t.copy}
+							hidden
+						>
+							<span slot="icon-left" class="cosy-tool__icon" data-role="icon-upper">
+								<ClipboardIcon size="14px" />
+							</span>
+							<span class="cosy-tool__icon" data-role="icon-upper-check" hidden>
+								<CheckIcon size="14px" />
+							</span>
+							<span>{t.copy}</span>
+						</Button>
+					</div>
+					<p class="cosy-tool__result cosy-tool__mono" data-role="hash-upper">
+						{t.emptyOutput}
+					</p>
+				</div>
+			</Grid>
+
+			<p class="cosy-tool__error" data-role="error" hidden></p>
+		</Flex>
+	</Card>
+</div>
+
+<script>
+	import { md5 } from "@coffic/cosy-toolkit/md5";
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.bound === "1") return;
+		root.dataset.bound = "1";
+
+		const i18n = JSON.parse(
+			root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+		) as Record<string, string>;
+		const empty = i18n.emptyOutput ?? "—";
+		const inputEl = root.querySelector<HTMLTextAreaElement>('[data-role="input"]');
+		const computeBtn = root.querySelector<HTMLElement>('[data-action="compute"]');
+		const clearBtn = root.querySelector<HTMLElement>('[data-action="clear"]');
+		const hashLowerEl = root.querySelector<HTMLElement>('[data-role="hash-lower"]');
+		const hashUpperEl = root.querySelector<HTMLElement>('[data-role="hash-upper"]');
+		const errorEl = root.querySelector<HTMLElement>('[data-role="error"]');
+		const copyBtns = root.querySelectorAll<HTMLElement>("[data-copy]");
+
+		if (
+			!inputEl ||
+			!computeBtn ||
+			!clearBtn ||
+			!hashLowerEl ||
+			!hashUpperEl ||
+			!errorEl
+		)
+			return;
+
+		const setError = (message: string) => {
+			errorEl.textContent = message;
+			errorEl.hidden = !message;
+		};
+
+		const compute = () => {
+			const hash = md5(inputEl.value);
+			hashLowerEl.textContent = hash || empty;
+			hashUpperEl.textContent = hash ? hash.toUpperCase() : empty;
+			copyBtns.forEach((btn) => {
+				btn.hidden = !hash;
+			});
+			setError("");
+		};
+
+		const clearAll = () => {
+			inputEl.value = "";
+			hashLowerEl.textContent = empty;
+			hashUpperEl.textContent = empty;
+			copyBtns.forEach((btn) => {
+				btn.hidden = true;
+			});
+			setError("");
+		};
+
+		copyBtns.forEach((btn) => {
+			const kind = btn.dataset.copy === "upper" ? "upper" : "lower";
+			const iconEl = root.querySelector<HTMLElement>(`[data-role="icon-${kind}"]`);
+			const checkEl = root.querySelector<HTMLElement>(
+				`[data-role="icon-${kind}-check"]`,
+			);
+			btn.addEventListener("click", async () => {
+				const source = kind === "upper" ? hashUpperEl : hashLowerEl;
+				const value = source.textContent === empty ? "" : (source.textContent ?? "");
+				if (!value) return;
+				try {
+					await navigator.clipboard.writeText(value);
+					if (iconEl) iconEl.hidden = true;
+					if (checkEl) checkEl.hidden = false;
+					setTimeout(() => {
+						if (iconEl) iconEl.hidden = false;
+						if (checkEl) checkEl.hidden = true;
+					}, 1200);
+				} catch {
+					setError(i18n.copyFailed ?? "");
+				}
+			});
+		});
+
+		computeBtn.addEventListener("click", compute);
+		clearBtn.addEventListener("click", clearAll);
+	}
+
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-tool="md5"]').forEach(bind);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>

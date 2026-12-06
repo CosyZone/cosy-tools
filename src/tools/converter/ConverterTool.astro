@@ -1,0 +1,238 @@
+---
+import {
+	Button,
+	Card,
+	CheckIcon,
+	ClipboardIcon,
+	DeleteIcon,
+	Flex,
+	Grid,
+	Textarea,
+} from "@coffic/cosy-ui";
+import "@coffic/cosy-ui/app.css";
+import "../../styles.css";
+import { toClientJson } from "../../i18n.ts";
+import { getConverterText } from "./i18n.ts";
+
+interface Props {
+	lang?: string;
+}
+
+const { lang = "zh-cn" } = Astro.props as Props;
+const t = getConverterText(lang);
+---
+
+<div class="cosy-tool" data-tool="converter">
+	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
+
+	<Card width="full" padding="lg" rounded="xl" shadow="md">
+		<Flex direction="column" gap="md">
+			<Flex gap="sm" wrap justify="center">
+				<Button
+					variant="outline"
+					size="sm"
+					class="cosy-tool__choice cosy-tool__choice--active"
+					data-mode="s2t"
+					aria-label={t.simplifiedToTraditional}>{t.simplifiedToTraditional}</Button
+				>
+				<Button
+					variant="outline"
+					size="sm"
+					class="cosy-tool__choice"
+					data-mode="t2s"
+					aria-label={t.traditionalToSimplified}>{t.traditionalToSimplified}</Button
+				>
+			</Flex>
+
+			<Grid cols={{ base: 1, lg: 2 }} gap="md">
+				<Flex direction="column" gap="xs">
+					<div class="cosy-tool__result-head">
+						<label
+							class="cosy-tool__label"
+							for="cosy-tool-converter-input"
+							data-role="input-label">{t.simplified}</label
+						>
+						<Button variant="ghost" size="xs" data-action="clear" aria-label={t.clear} hidden>
+							<span slot="icon-left" class="cosy-tool__icon">
+								<DeleteIcon size="14px" />
+							</span>
+							{t.clear}
+						</Button>
+					</div>
+					<Textarea
+						id="cosy-tool-converter-input"
+						data-role="input"
+						class="cosy-tool__editor"
+						placeholder={t.enterTextToConvert}
+						aria-label={t.simplified}
+					/>
+				</Flex>
+
+				<Flex direction="column" gap="xs">
+					<div class="cosy-tool__result-head">
+						<label
+							class="cosy-tool__label"
+							for="cosy-tool-converter-output"
+							data-role="output-label">{t.traditional}</label
+						>
+						<Button variant="ghost" size="xs" data-action="copy" aria-label={t.copy} hidden>
+							<span slot="icon-left" class="cosy-tool__icon" data-role="copy-icon">
+								<ClipboardIcon size="14px" />
+							</span>
+							<span class="cosy-tool__icon" data-role="copied-icon" hidden>
+								<CheckIcon size="14px" />
+							</span>
+							<span data-role="copy-text">{t.copy}</span>
+						</Button>
+					</div>
+					<Textarea
+						id="cosy-tool-converter-output"
+						data-role="output"
+						class="cosy-tool__editor"
+						readonly
+						placeholder={t.emptyOutput}
+						aria-label={t.traditional}
+					/>
+				</Flex>
+			</Grid>
+
+			<p class="cosy-tool__error" data-role="error" hidden></p>
+			<p class="cosy-tool__note">{t.conversionNote}</p>
+		</Flex>
+	</Card>
+</div>
+
+<script>
+	type Convert = (value: string) => string;
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.bound === "1") return;
+		root.dataset.bound = "1";
+
+		const i18n = JSON.parse(
+			root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+		) as Record<string, string>;
+		const inputEl = root.querySelector<HTMLTextAreaElement>('[data-role="input"]');
+		const outputEl = root.querySelector<HTMLTextAreaElement>('[data-role="output"]');
+		const inputLabelEl = root.querySelector<HTMLElement>('[data-role="input-label"]');
+		const outputLabelEl = root.querySelector<HTMLElement>('[data-role="output-label"]');
+		const clearBtn = root.querySelector<HTMLElement>('[data-action="clear"]');
+		const copyBtn = root.querySelector<HTMLElement>('[data-action="copy"]');
+		const copyIconEl = root.querySelector<HTMLElement>('[data-role="copy-icon"]');
+		const copiedIconEl = root.querySelector<HTMLElement>('[data-role="copied-icon"]');
+		const copyTextEl = root.querySelector<HTMLElement>('[data-role="copy-text"]');
+		const errorEl = root.querySelector<HTMLElement>('[data-role="error"]');
+		const modeBtns = root.querySelectorAll<HTMLElement>("[data-mode]");
+
+		if (
+			!inputEl ||
+			!outputEl ||
+			!inputLabelEl ||
+			!outputLabelEl ||
+			!clearBtn ||
+			!copyBtn ||
+			!errorEl
+		)
+			return;
+
+		let mode: "s2t" | "t2s" = "s2t";
+		let converter: Convert | null = null;
+
+		const setError = (message: string) => {
+			errorEl.textContent = message;
+			errorEl.hidden = !message;
+		};
+
+		const resetCopyFeedback = () => {
+			if (copyIconEl) copyIconEl.hidden = false;
+			if (copiedIconEl) copiedIconEl.hidden = true;
+			if (copyTextEl) copyTextEl.textContent = i18n.copy ?? "";
+		};
+
+		const applyLabels = () => {
+			inputLabelEl.textContent =
+				(mode === "s2t" ? i18n.simplified : i18n.traditional) ?? "";
+			outputLabelEl.textContent =
+				(mode === "s2t" ? i18n.traditional : i18n.simplified) ?? "";
+			inputEl.setAttribute("aria-label", inputLabelEl.textContent);
+			outputEl.setAttribute("aria-label", outputLabelEl.textContent);
+		};
+
+		const convert = () => {
+			const value = inputEl.value;
+			outputEl.value = converter && value ? converter(value) : "";
+			clearBtn.hidden = !value;
+			copyBtn.hidden = !outputEl.value;
+			resetCopyFeedback();
+		};
+
+		const loadConverter = async () => {
+			try {
+				const opencc = await import("opencc-js");
+				converter = opencc.Converter({
+					from: mode === "s2t" ? "cn" : "tw",
+					to: mode === "s2t" ? "tw" : "cn",
+				}) as Convert;
+				setError("");
+			} catch {
+				converter = null;
+				setError(i18n.loadFailed ?? "");
+			}
+			convert();
+		};
+
+		const switchMode = (next: string) => {
+			if (next !== "s2t" && next !== "t2s") return;
+			if (mode === next) return;
+			mode = next;
+			modeBtns.forEach((btn) => {
+				btn.classList.toggle(
+					"cosy-tool__choice--active",
+					btn.dataset.mode === mode,
+				);
+			});
+			applyLabels();
+			void loadConverter();
+		};
+
+		const clearAll = () => {
+			inputEl.value = "";
+			outputEl.value = "";
+			clearBtn.hidden = true;
+			copyBtn.hidden = true;
+			resetCopyFeedback();
+		};
+
+		const copyOutput = async () => {
+			if (!outputEl.value) return;
+			try {
+				await navigator.clipboard.writeText(outputEl.value);
+				if (copyIconEl) copyIconEl.hidden = true;
+				if (copiedIconEl) copiedIconEl.hidden = false;
+				if (copyTextEl) copyTextEl.textContent = i18n.copied ?? "";
+				setTimeout(resetCopyFeedback, 1500);
+			} catch {
+				setError(i18n.copyFailed ?? "");
+			}
+		};
+
+		inputEl.addEventListener("input", convert);
+		clearBtn.addEventListener("click", clearAll);
+		copyBtn.addEventListener("click", copyOutput);
+		modeBtns.forEach((btn) =>
+			btn.addEventListener("click", () => switchMode(btn.dataset.mode ?? "")),
+		);
+
+		applyLabels();
+		void loadConverter();
+	}
+
+	function init() {
+		document
+			.querySelectorAll<HTMLElement>('[data-tool="converter"]')
+			.forEach(bind);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>

@@ -1,0 +1,399 @@
+---
+import {
+	Alert,
+	Badge,
+	Button,
+	Card,
+	ClipboardIcon,
+	Field,
+	Flex,
+	Grid,
+	Input,
+	RefreshIcon,
+	Select,
+	Toggle,
+} from "@coffic/cosy-ui";
+import "@coffic/cosy-ui/app.css";
+import "../../styles.css";
+import { toClientJson } from "../../i18n.ts";
+import { getTimeText } from "./i18n.ts";
+
+interface Props {
+	lang?: string;
+}
+
+const { lang = "zh-cn" } = Astro.props as Props;
+const t = getTimeText(lang);
+
+const fallbackTimezones = [
+	"UTC",
+	"Asia/Shanghai",
+	"Asia/Tokyo",
+	"Asia/Singapore",
+	"Asia/Kolkata",
+	"Europe/London",
+	"Europe/Paris",
+	"America/New_York",
+	"America/Los_Angeles",
+	"Australia/Sydney",
+];
+---
+
+<div class="cosy-tool" data-tool="time">
+	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
+
+	<Flex direction="column" gap="lg">
+		<Flex gap="sm" wrap align="center" justify="start">
+			<span class="cosy-tool__label">{t.timeZone}</span>
+			<Select data-role="tz" size="sm" class="cosy-tool__grow" aria-label={t.timeZone}>
+				{fallbackTimezones.map((zone) => <option value={zone}>{zone}</option>)}
+			</Select>
+			<Badge variant="info" outline>
+				<span class="cosy-tool__mono" data-role="offset">UTC+00:00</span>
+			</Badge>
+		</Flex>
+
+		<Grid cols={{ base: 1, lg: 2 }} gap="lg">
+			<Card width="full" padding="lg" rounded="xl" shadow="md">
+				<Flex direction="column" gap="md">
+					<div class="cosy-tool__result-head">
+						<div>
+							<span class="cosy-tool__label">{t.timestampToTime}</span>
+							<p class="cosy-tool__hint">{t.supportsSecondsOrMilliseconds}</p>
+						</div>
+						<Button variant="ghost" size="sm" data-action="now" aria-label={t.now}>
+							<span slot="icon-left" class="cosy-tool__icon">
+								<RefreshIcon size="14px" />
+							</span>
+							{t.now}
+						</Button>
+					</div>
+
+					<Flex gap="sm" wrap align="center">
+						<Input
+							data-role="timestamp-input"
+							type="text"
+							inputmode="numeric"
+							class="cosy-tool__grow"
+							placeholder={t.timestampPlaceholder}
+							aria-label={t.timestampToTime}
+						/>
+						<Flex gap="xs" align="center">
+							<span class="cosy-tool__label">{t.millisecondsShort}</span>
+							<Toggle data-role="is-millis" size="sm" aria-label={t.millisecondsShort} />
+						</Flex>
+					</Flex>
+
+					<Button block data-action="convert-ts" aria-label={t.convert}>{t.convert}</Button>
+
+					<Flex direction="column" gap="sm">
+						<div class="cosy-tool__kv">
+							<span class="cosy-tool__label">{t.selectedTz}</span>
+							<span class="cosy-tool__kv-value">
+								<span class="cosy-tool__mono cosy-tool__break" data-role="out-selected">
+									{t.emptyOutput}
+								</span>
+								<Button
+									variant="ghost"
+									size="xs"
+									data-copy="out-selected"
+									aria-label={t.copy}
+									hidden
+								>
+									<ClipboardIcon size="14px" />
+								</Button>
+							</span>
+						</div>
+						<div class="cosy-tool__kv">
+							<span class="cosy-tool__label">{t.utc}</span>
+							<span class="cosy-tool__kv-value">
+								<span class="cosy-tool__mono cosy-tool__break" data-role="out-utc">
+									{t.emptyOutput}
+								</span>
+							</span>
+						</div>
+						<div class="cosy-tool__kv">
+							<span class="cosy-tool__label">{t.localTz}</span>
+							<span class="cosy-tool__kv-value">
+								<span class="cosy-tool__mono cosy-tool__break" data-role="out-local">
+									{t.emptyOutput}
+								</span>
+							</span>
+						</div>
+					</Flex>
+				</Flex>
+			</Card>
+
+			<Card width="full" padding="lg" rounded="xl" shadow="md">
+				<Flex direction="column" gap="md">
+					<div class="cosy-tool__result-head">
+						<div>
+							<span class="cosy-tool__label">{t.timeToTimestamp}</span>
+							<p class="cosy-tool__hint">{t.pickDatetimeAndTimezone}</p>
+						</div>
+						<Button variant="ghost" size="sm" data-action="now2" aria-label={t.now}>
+							<span slot="icon-left" class="cosy-tool__icon">
+								<RefreshIcon size="14px" />
+							</span>
+							{t.now}
+						</Button>
+					</div>
+
+					<Field label={t.datetimeInput} for="cosy-tool-time-datetime">
+						<Input
+							id="cosy-tool-time-datetime"
+							data-role="datetime-input"
+							type="datetime-local"
+							aria-label={t.datetimeInput}
+						/>
+					</Field>
+
+					<Button block data-action="convert-dt" aria-label={t.convert}>{t.convert}</Button>
+
+					<Flex direction="column" gap="sm">
+						<div class="cosy-tool__kv">
+							<span class="cosy-tool__label">{t.seconds}</span>
+							<span class="cosy-tool__kv-value">
+								<span class="cosy-tool__mono cosy-tool__break" data-role="out-seconds">
+									{t.emptyOutput}
+								</span>
+								<Button
+									variant="ghost"
+									size="xs"
+									data-copy="out-seconds"
+									aria-label={t.copy}
+									hidden
+								>
+									<ClipboardIcon size="14px" />
+								</Button>
+							</span>
+						</div>
+						<div class="cosy-tool__kv">
+							<span class="cosy-tool__label">{t.milliseconds}</span>
+							<span class="cosy-tool__kv-value">
+								<span class="cosy-tool__mono cosy-tool__break" data-role="out-millis">
+									{t.emptyOutput}
+								</span>
+								<Button
+									variant="ghost"
+									size="xs"
+									data-copy="out-millis"
+									aria-label={t.copy}
+									hidden
+								>
+									<ClipboardIcon size="14px" />
+								</Button>
+							</span>
+						</div>
+						<Flex data-role="copy-hint" gap="xs" align="center" justify="end" hidden>
+							<span class="cosy-tool__hint" data-role="copy-hint-text">{t.copied}</span>
+						</Flex>
+					</Flex>
+				</Flex>
+			</Card>
+		</Grid>
+
+		<div data-role="error" hidden>
+			<Alert type="warning" variant="soft" closable={false}>
+				<span data-role="error-text"></span>
+			</Alert>
+		</div>
+	</Flex>
+</div>
+
+<script>
+	import {
+		formatOffset,
+		getTimeZoneOffset,
+		zonedTimeToUtc,
+	} from "@coffic/cosy-toolkit/timestamp";
+
+	const FALLBACK_TIMEZONES = [
+		"UTC",
+		"Asia/Shanghai",
+		"Asia/Tokyo",
+		"Asia/Singapore",
+		"Asia/Kolkata",
+		"Europe/London",
+		"Europe/Paris",
+		"America/New_York",
+		"America/Los_Angeles",
+		"Australia/Sydney",
+	];
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.bound === "1") return;
+		root.dataset.bound = "1";
+
+		const i18n = JSON.parse(
+			root.querySelector('[data-role="i18n"]')?.textContent ?? "{}",
+		) as Record<string, string>;
+		const empty = i18n.emptyOutput ?? "—";
+		const locale = i18n.dateLocale ?? "en-US";
+
+		const tzEl = root.querySelector<HTMLSelectElement>('[data-role="tz"]');
+		const offsetEl = root.querySelector<HTMLElement>('[data-role="offset"]');
+		const tsInputEl = root.querySelector<HTMLInputElement>('[data-role="timestamp-input"]');
+		const isMillisEl = root.querySelector<HTMLInputElement>('[data-role="is-millis"]');
+		const dtInputEl = root.querySelector<HTMLInputElement>('[data-role="datetime-input"]');
+		const outSelectedEl = root.querySelector<HTMLElement>('[data-role="out-selected"]');
+		const outUtcEl = root.querySelector<HTMLElement>('[data-role="out-utc"]');
+		const outLocalEl = root.querySelector<HTMLElement>('[data-role="out-local"]');
+		const outSecondsEl = root.querySelector<HTMLElement>('[data-role="out-seconds"]');
+		const outMillisEl = root.querySelector<HTMLElement>('[data-role="out-millis"]');
+		const errorEl = root.querySelector<HTMLElement>('[data-role="error"]');
+		const errorTextEl = root.querySelector<HTMLElement>('[data-role="error-text"]');
+		const copyHintEl = root.querySelector<HTMLElement>('[data-role="copy-hint"]');
+		const copyBtns = root.querySelectorAll<HTMLElement>("[data-copy]");
+
+		if (
+			!tzEl ||
+			!offsetEl ||
+			!tsInputEl ||
+			!isMillisEl ||
+			!dtInputEl ||
+			!outSelectedEl ||
+			!outUtcEl ||
+			!outLocalEl ||
+			!outSecondsEl ||
+			!outMillisEl ||
+			!errorEl ||
+			!errorTextEl ||
+			!copyHintEl
+		)
+			return;
+
+		const setError = (message: string) => {
+			errorTextEl.textContent = message;
+			errorEl.hidden = !message;
+		};
+
+		const buildFormatter = (timeZone: string) =>
+			new Intl.DateTimeFormat(locale, {
+				timeZone,
+				year: "numeric",
+				month: "2-digit",
+				day: "2-digit",
+				hour: "2-digit",
+				minute: "2-digit",
+				second: "2-digit",
+				hour12: false,
+			});
+
+		const updateOffsetText = () => {
+			const offset = -getTimeZoneOffset(new Date(), tzEl.value) / 60000;
+			offsetEl.textContent = `UTC${formatOffset(offset)}`;
+		};
+
+		const formatTimestamp = (ms: number) => {
+			const date = new Date(ms);
+			outSelectedEl.textContent = buildFormatter(tzEl.value).format(date);
+			outUtcEl.textContent = buildFormatter("UTC").format(date);
+			outLocalEl.textContent = buildFormatter(
+				Intl.DateTimeFormat().resolvedOptions().timeZone,
+			).format(date);
+			outSecondsEl.textContent = Math.floor(ms / 1000).toString();
+			outMillisEl.textContent = ms.toString();
+			copyBtns.forEach((btn) => {
+				btn.hidden = false;
+			});
+		};
+
+		const convertFromTimestamp = () => {
+			setError("");
+			const raw = tsInputEl.value.trim();
+			if (!raw) {
+				setError(i18n.pleaseEnterTimestamp ?? "");
+				return;
+			}
+			const num = Number(raw);
+			if (Number.isNaN(num)) {
+				setError(i18n.invalidTimestamp ?? "");
+				return;
+			}
+			formatTimestamp(isMillisEl.checked ? num : num * 1000);
+		};
+
+		const convertFromReadable = () => {
+			setError("");
+			if (!dtInputEl.value) {
+				setError(i18n.pleaseChooseDatetime ?? "");
+				return;
+			}
+			const date = zonedTimeToUtc(dtInputEl.value, tzEl.value);
+			if (!date || Number.isNaN(date.getTime())) {
+				setError(i18n.failedToParseDatetime ?? "");
+				return;
+			}
+			formatTimestamp(date.getTime());
+		};
+
+		const copyText = async (text: string) => {
+			if (!text || text === empty) return;
+			try {
+				await navigator.clipboard.writeText(text);
+				copyHintEl.hidden = false;
+				setTimeout(() => {
+					copyHintEl.hidden = true;
+				}, 1200);
+			} catch {
+				setError(i18n.copyFailed ?? "");
+			}
+		};
+
+		const fillNow = () => {
+			const now = new Date();
+			tsInputEl.value = Math.floor(now.getTime() / 1000).toString();
+			isMillisEl.checked = false;
+			dtInputEl.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+				.toISOString()
+				.slice(0, 16);
+			formatTimestamp(now.getTime());
+		};
+
+		const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+		const zones =
+			typeof Intl.supportedValuesOf === "function"
+				? Intl.supportedValuesOf("timeZone")
+				: FALLBACK_TIMEZONES;
+		tzEl.innerHTML = "";
+		for (const zone of zones) {
+			const option = document.createElement("option");
+			option.value = zone;
+			option.textContent = zone;
+			tzEl.appendChild(option);
+		}
+		tzEl.value = zones.includes(browserTz) ? browserTz : "UTC";
+
+		updateOffsetText();
+		fillNow();
+
+		tzEl.addEventListener("change", () => {
+			updateOffsetText();
+			if (tsInputEl.value) convertFromTimestamp();
+			else if (dtInputEl.value) convertFromReadable();
+		});
+		root
+			.querySelector('[data-action="convert-ts"]')
+			?.addEventListener("click", convertFromTimestamp);
+		root
+			.querySelector('[data-action="convert-dt"]')
+			?.addEventListener("click", convertFromReadable);
+		root.querySelector('[data-action="now"]')?.addEventListener("click", fillNow);
+		root.querySelector('[data-action="now2"]')?.addEventListener("click", fillNow);
+		copyBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const role = btn.dataset.copy ?? "";
+				const el = root.querySelector(`[data-role="${role}"]`);
+				void copyText(el?.textContent ?? "");
+			});
+		});
+	}
+
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-tool="time"]').forEach(bind);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>
