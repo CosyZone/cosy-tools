@@ -63,7 +63,7 @@ export default defineConfig({
 
 ```
 src/tools/<id>/
-├── <Id>Tool.astro   # 组件：props { lang?: string }，根节点 <div class="cosy-tool" data-tool="<id>">
+├── <Id>Tool.astro   # 组件：props { lang?: string }，根节点 <div class="cosy-tool cosy-scope" data-tool="<id>">
 ├── i18n.ts          # <id>Text（三语原文表）+ get<Id>Text(lang)
 └── index.ts         # export const <id>Definition = { ...toolMeta["<id>"], component }
 ```
@@ -71,7 +71,7 @@ src/tools/<id>/
 组件内部规则：
 
 1. 只从 `@coffic/cosy-ui`、`@coffic/cosy-toolkit/*` 和相对路径导入，不出现任何宿主专属依赖。
-2. 必须 `import "@coffic/cosy-ui/app.css"` 与 `import "../../styles.css"`。
+2. 必须 `import "@coffic/cosy-ui/embed.css"` 与 `import "../../styles.css"`；根节点带 `cosy-scope` 类，cosy-ui 的主题变量与重置只在这个作用域内生效，不会改动宿主页面。
 3. 所有面向用户的文案都走 `src/i18n.ts` 的 `pick()`（基于 toolkit 的 `text()` / `resolveToolText()`），三语齐备，不写死字符串。
 4. 客户端逻辑写在组件内的 `<script>` 里，通过 `document.querySelectorAll('[data-tool="<id>"]')` 绑定，用 `dataset.bound` 防重复绑定，并监听 `astro:page-load`。
 5. 客户端需要的文案通过 `<script type="application/json" data-role="i18n" set:html={toClientJson(t)}>` 注入，再从 DOM 读取，不在脚本里硬编码。

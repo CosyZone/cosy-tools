@@ -13,7 +13,7 @@ importers:
         version: https://codeload.github.com/CosyZone/CosyToolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744
       '@coffic/cosy-ui':
         specifier: github:CosyZone/cosy-ui#2.x&path:/packages/cosy-ui
-        version: https://codeload.github.com/CosyZone/cosy-ui/tar.gz/2e96136fe1165cce2d3f161dd969dcf73b9e2408#path:/packages/cosy-ui(astro@7.4.14(@types/node@24.19.4)(yaml@2.9.1))
+        version: https://codeload.github.com/CosyZone/cosy-ui/tar.gz/b183b665edeaa61ec959788a7cb0863726c30b8c#path:/packages/cosy-ui(astro@7.4.14(@types/node@24.19.4)(yaml@2.9.1))
       astro:
         specifier: ^7.0.0
         version: 7.4.14(@types/node@24.19.4)(yaml@2.9.1)
@@ -225,8 +225,8 @@ packages:
     version: 0.1.0
     engines: {node: '>=20.0.0'}
 
-  '@coffic/cosy-ui@https://codeload.github.com/CosyZone/cosy-ui/tar.gz/2e96136fe1165cce2d3f161dd969dcf73b9e2408#path:/packages/cosy-ui':
-    resolution: {gitHosted: true, integrity: sha512-UdvzfPRS8aFISR6bDKwvXKir2mG1dGufOzA+IUyRjP2BN1CVUoubuHVTbnCoYz700H7tiW/QGpJnHnH+iLXAyQ==, path: /packages/cosy-ui, tarball: https://codeload.github.com/CosyZone/cosy-ui/tar.gz/2e96136fe1165cce2d3f161dd969dcf73b9e2408}
+  '@coffic/cosy-ui@https://codeload.github.com/CosyZone/cosy-ui/tar.gz/b183b665edeaa61ec959788a7cb0863726c30b8c#path:/packages/cosy-ui':
+    resolution: {gitHosted: true, integrity: sha512-lus7zkvkPXvQ8bGxdENlmFXfLSd3GSJDdyWP2sggTrup4nFkQojOjCHU36W+LYyvoolY/TcJPsDMcTEris82wA==, path: /packages/cosy-ui, tarball: https://codeload.github.com/CosyZone/cosy-ui/tar.gz/b183b665edeaa61ec959788a7cb0863726c30b8c}
     version: 2.0.0
     peerDependencies:
       astro: ^7.0.0
@@ -1495,7 +1495,7 @@ snapshots:
 
   '@coffic/cosy-toolkit@https://codeload.github.com/CosyZone/CosyToolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744': {}
 
-  '@coffic/cosy-ui@https://codeload.github.com/CosyZone/cosy-ui/tar.gz/2e96136fe1165cce2d3f161dd969dcf73b9e2408#path:/packages/cosy-ui(astro@7.4.14(@types/node@24.19.4)(yaml@2.9.1))':
+  '@coffic/cosy-ui@https://codeload.github.com/CosyZone/cosy-ui/tar.gz/b183b665edeaa61ec959788a7cb0863726c30b8c#path:/packages/cosy-ui(astro@7.4.14(@types/node@24.19.4)(yaml@2.9.1))':
     dependencies:
       shiki: 3.23.0
     optionalDependencies:

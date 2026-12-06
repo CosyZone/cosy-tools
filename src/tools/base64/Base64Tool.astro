@@ -10,7 +10,7 @@ import {
 	RefreshIcon,
 	Textarea,
 } from "@coffic/cosy-ui";
-import "@coffic/cosy-ui/app.css";
+import "@coffic/cosy-ui/embed.css";
 import "../../styles.css";
 import { toClientJson } from "../../i18n.ts";
 import { getBase64Text } from "./i18n.ts";
@@ -23,7 +23,7 @@ const { lang = "zh-cn" } = Astro.props as Props;
 const t = getBase64Text(lang);
 ---
 
-<div class="cosy-tool" data-tool="base64">
+<div class="cosy-tool cosy-scope" data-tool="base64">
 	<script type="application/json" data-role="i18n" set:html={toClientJson(t)}></script>
 
 	<Card width="full" padding="lg" rounded="xl" shadow="md">
