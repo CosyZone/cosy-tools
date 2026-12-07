@@ -2,14 +2,14 @@
 
 Lumi 风格的共享工具插件：**网页小工具只有一套实现**，宿主站点（cofficlab / kuaiyizhi / 未来的站点）只负责装配。
 
-- 目录文案、排序、纯逻辑 → [`@coffic/cosy-toolkit`](https://github.com/CosyZone/CosyToolkit)
+- 目录文案、排序、纯逻辑 → [`@coffic/cosy-toolkit`](https://github.com/CosyZone/cosy-toolkit)
 - 界面原语与主题 → [`@coffic/cosy-ui`（2.x）](https://github.com/CosyZone/cosy-ui/tree/2.x/packages/cosy-ui)
 - 本包提供 **Astro 组件 + 三语文案 + 少量补充样式**，以及扩展工具使用的工具 UI 底座（[`src/kit`](./src/kit/README.md)）
 
 ## 安装
 
 ```bash
-pnpm add github:CosyZone/CosyTools#main astro
+pnpm add github:CosyZone/cosy-tools#main astro
 ```
 
 `astro` 是 peer dependency（`^7.0.0`）。

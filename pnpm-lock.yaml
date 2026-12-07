@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@coffic/cosy-toolkit':
-        specifier: github:CosyZone/CosyToolkit#v0.1.0
-        version: https://codeload.github.com/CosyZone/CosyToolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744
+        specifier: github:CosyZone/cosy-toolkit#v0.1.0
+        version: https://codeload.github.com/CosyZone/cosy-toolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744
       '@coffic/cosy-ui':
         specifier: github:CosyZone/cosy-ui#2.x&path:/packages/cosy-ui
         version: https://codeload.github.com/CosyZone/cosy-ui/tar.gz/b183b665edeaa61ec959788a7cb0863726c30b8c#path:/packages/cosy-ui(astro@7.4.14(@types/node@24.19.4)(yaml@2.9.1))
@@ -226,8 +226,8 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@coffic/cosy-toolkit@https://codeload.github.com/CosyZone/CosyToolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744':
-    resolution: {gitHosted: true, integrity: sha512-8RvK4SjENUMSJMLO9BujTV9r+XLM3q4egBSTtBE7A/4en+4BIdt7E+4B4uCzo7bIe0e86Njlr68KmskFpv/clQ==, tarball: https://codeload.github.com/CosyZone/CosyToolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744}
+  '@coffic/cosy-toolkit@https://codeload.github.com/CosyZone/cosy-toolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744':
+    resolution: {gitHosted: true, integrity: sha512-HD8ie+RSCBwORKhBkRUucdvklIynorH7h43LQfvudjIFSR6gq/ZPXyDzChWVsS5L7E4hczrnr86i9pHVuK1d2A==, tarball: https://codeload.github.com/CosyZone/cosy-toolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744}
     version: 0.1.0
     engines: {node: '>=20.0.0'}
 
@@ -1550,7 +1550,7 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 2.0.1
 
-  '@coffic/cosy-toolkit@https://codeload.github.com/CosyZone/CosyToolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744': {}
+  '@coffic/cosy-toolkit@https://codeload.github.com/CosyZone/cosy-toolkit/tar.gz/09f8ad73b433aa11e17ae31546f3eca777673744': {}
 
   '@coffic/cosy-ui@https://codeload.github.com/CosyZone/cosy-ui/tar.gz/b183b665edeaa61ec959788a7cb0863726c30b8c#path:/packages/cosy-ui(astro@7.4.14(@types/node@24.19.4)(yaml@2.9.1))':
     dependencies:

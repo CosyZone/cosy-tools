@@ -34,7 +34,7 @@
 		"check": "tsc --noEmit -p tsconfig.json"
 	},
 	"dependencies": {
-		"@coffic/cosy-toolkit": "github:CosyZone/CosyToolkit#v0.1.0",
+		"@coffic/cosy-toolkit": "github:CosyZone/cosy-toolkit#v0.1.0",
 		"@coffic/cosy-ui": "github:CosyZone/cosy-ui#2.x&path:/packages/cosy-ui",
 		"jszip": "^3.10.1",
 		"opencc-js": "^1.4.2",
@@ -52,6 +52,6 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/CosyZone/CosyTools.git"
+		"url": "git+https://github.com/CosyZone/cosy-tools.git"
 	}
 }
